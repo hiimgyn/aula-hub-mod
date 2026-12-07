@@ -349,16 +349,46 @@ class Card : Panel
     }
 }
 
+// the Aula Hub app icon (rounded square + AULA wordmark from the app's logo.svg, 116x24), in the mod's gradient
 class Logo : Painted
 {
+    static readonly string[] Word = {
+        "M24.299,0.014L15.642,0.014L13.218,3.056L15.304,3.061C7.631,9.807,3.106,16.904,0,24C6.532,15.594,14.45,7.438,21.068,3.469L29.326,16.972L35.851,16.972L24.874,0.014L24.299,0.014Z",
+        "M102.08,0.014L91.081,0.014L80.104,16.972L86.291,16.972L94.769,3.638L94.787,3.63C101.414,7.594,109.484,15.612,116,24C113.175,17.543,107.567,8.984,100.739,2.338L102.08,0.014Z",
+        "M65.43,13.485L79.755,13.485L77.374,16.922L60.047,16.922L60.047,0.033L66.592,0.033L65.43,1.838L65.43,13.485Z",
+        "M38.581,16.937L36.214,13.515L36.209,13.515L36.214,0L42.661,0L41.635,1.788L41.635,13.518L52.272,13.518L52.272,0L57.698,0L57.698,16.94L52.272,16.922L52.272,15.492L50.156,16.957L38.581,16.937Z" };
+    // the wordmark uses only absolute M/L/C/Z
+    static GraphicsPath Mark()
+    {
+        var p = new GraphicsPath(); var n = new List<float>(); char cmd = ' '; PointF cur = PointF.Empty, start = PointF.Empty;
+        foreach (var d in Word)
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(d + "Z", @"[MLCZ]|-?\d*\.?\d+"))
+            {
+                char c = m.Value[0];
+                if (char.IsLetter(c))
+                {
+                    if (cmd == 'L') for (int i = 0; i + 1 < n.Count; i += 2) { var q = new PointF(n[i], n[i + 1]); p.AddLine(cur, q); cur = q; }
+                    if (cmd == 'C') for (int i = 0; i + 5 < n.Count; i += 6) { var q = new PointF(n[i + 4], n[i + 5]); p.AddBezier(cur, new PointF(n[i], n[i + 1]), new PointF(n[i + 2], n[i + 3]), q); cur = q; }
+                    if (cmd == 'M') { p.StartFigure(); cur = start = new PointF(n[0], n[1]); }
+                    if (c == 'Z' && cmd != 'Z' && cmd != ' ') { p.CloseFigure(); cur = start; }
+                    cmd = c; n.Clear();
+                }
+                else n.Add(float.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture));
+            }
+        return p;
+    }
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics; Th.Smooth(g);
         var r = new RectangleF(0, 0, Width - 1, Height - 1);
-        using (var p = Th.Round(r, Width * .28f))
+        using (var p = Th.Round(r, Width * .22f))
         using (var b = new LinearGradientBrush(r, Th.Accent, Th.Accent2, 45f)) g.FillPath(b, p);
-        using (var f = new Font(Th.Icons, Height * .36f)) using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            g.DrawString("", f, Brushes.White, new RectangleF(0, 1, Width, Height), sf);
+        using (var w = Mark())
+        {
+            float s = Width * .74f / 116f;   // wordmark 74% of the width, centred
+            using (var t = new Matrix()) { t.Translate((Width - 116 * s) / 2f, (Height - 24 * s) / 2f); t.Scale(s, s); w.Transform(t); }
+            g.FillPath(Brushes.White, w);
+        }
     }
 }
 
@@ -433,7 +463,7 @@ class Bar : Painted
 
 class Ui : Form
 {
-    const string Tested = "1.1.22";   // the Aula Hub version the mod was built and checked against
+    static readonly string[] Tested = { "1.1.22", "2.9.5" };   // the Aula Hub versions the mod was built and checked against
     readonly Label appName = new Label(), appPath = new Label(), compat = new Label();
     readonly Pill state = new Pill();
     readonly RButton install = new RButton(), remove = new RButton(), change = new RButton();
@@ -481,7 +511,7 @@ class Ui : Form
         log.BorderStyle = BorderStyle.None; log.BackColor = Th.Card; log.ForeColor = Th.Mute; log.Font = new Font(Th.Mono, 8.75f); log.TabStop = false;
         logCard.Controls.AddRange(new Control[] { logTitle, log });
 
-        var foot = new Label { Text = "Dùng cá nhân, phi thương mại · Không liên kết với AULA · Đã thử trên Aula Hub " + Tested,
+        var foot = new Label { Text = "Dùng cá nhân, phi thương mại · Không liên kết với AULA · Đã thử trên Aula Hub " + string.Join(", ", Tested),
             AutoSize = true, Location = new Point(28, 440), ForeColor = Th.Mix(Th.Mute, Th.Bg, .7f), Font = Th.F(8.5f), BackColor = Color.Transparent };
 
         Controls.AddRange(new Control[] { logo, title, sub, host, install, remove, bar, logCard, foot });
@@ -553,9 +583,9 @@ class Ui : Form
         }
         string v = ver == null ? "" : string.Join(".", ver.Split('.').Take(3));
         appName.Text = "Aula Hub" + (v == "" ? "" : " " + v);
-        bool tested = v == Tested;
+        bool tested = Tested.Contains(v);
         compat.ForeColor = tested ? Th.Ok : Th.Warn;
-        compat.Text = tested ? "✓  Phiên bản này đã được kiểm tra" : "⚠  Mod làm trên bản " + Tested + " — bản này có thể hiển thị sai";
+        compat.Text = tested ? "✓  Phiên bản này đã được kiểm tra" : "⚠  Mod làm trên bản " + string.Join(", ", Tested) + " — bản này có thể hiển thị sai";
         if (err != null) { state.Set("Không đọc được", Th.Bad); Mod.Log("✖ " + err); return; }
         state.Set(on == true ? "Đã cài mod" : "Chưa cài mod", on == true ? Th.Ok : Th.Mute);
         install.Text = on == true ? "Cập nhật mod" : "Cài mod"; install.Glyph = on == true ? "" : "";
