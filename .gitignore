@@ -1,0 +1,6 @@
+# build output (releases are built by GitHub Actions)
+dist/
+# local dev workspace: extracted Aula Hub app (not ours to publish), test fakes, scratch files
+work/
+*.bak
+*.log

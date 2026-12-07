@@ -1,0 +1,602 @@
+// AULA Hub Mod installer. C# 5 / .NET Framework 4 (csc.exe ships with Windows).
+// Changes only these entries inside resources\app.asar:
+//   dist/index.html  (+ one marked <link>/<script> block before </head>)
+//   dist/aula-mod*   (added: css, js, bundled fonts and their licenses)
+// Every other file is verified byte-identical before the new archive is swapped in.
+// CLI: AulaHubMod-Setup.exe [/install | /uninstall] [/path="C:\...\Aula Hub"]  (no args = GUI)
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+class Asar
+{
+    public Dictionary<string, object> Header;
+    public byte[] Buf;
+    public long DataStart;
+
+    public static Asar Load(string path)
+    {
+        var a = new Asar();
+        a.Buf = File.ReadAllBytes(path);
+        uint headerSize = BitConverter.ToUInt32(a.Buf, 4);
+        int strLen = BitConverter.ToInt32(a.Buf, 12);
+        string json = Encoding.UTF8.GetString(a.Buf, 16, strLen);
+        a.Header = (Dictionary<string, object>)Json().DeserializeObject(json);
+        a.DataStart = 8 + headerSize;
+        return a;
+    }
+
+    public static JavaScriptSerializer Json()
+    {
+        var j = new JavaScriptSerializer();
+        j.MaxJsonLength = int.MaxValue;
+        j.RecursionLimit = 1000;
+        return j;
+    }
+
+    // path ("dist/index.html") -> entry, for regular packed files only
+    public Dictionary<string, Dictionary<string, object>> Files()
+    {
+        var r = new Dictionary<string, Dictionary<string, object>>();
+        Walk(Header, "", r);
+        return r;
+    }
+
+    static void Walk(Dictionary<string, object> dir, string prefix, Dictionary<string, Dictionary<string, object>> r)
+    {
+        var files = (Dictionary<string, object>)dir["files"];
+        foreach (var kv in files)
+        {
+            var e = (Dictionary<string, object>)kv.Value;
+            string p = prefix + kv.Key;
+            if (e.ContainsKey("files")) Walk(e, p + "/", r);
+            else if (e.ContainsKey("offset") && !e.ContainsKey("unpacked")) r[p] = e;
+        }
+    }
+
+    public byte[] Read(Dictionary<string, object> e)
+    {
+        long off = long.Parse((string)e["offset"]);
+        int size = Convert.ToInt32(e["size"]);
+        var b = new byte[size];
+        Buffer.BlockCopy(Buf, (int)(DataStart + off), b, 0, size);
+        return b;
+    }
+
+    public Dictionary<string, object> Dir(string path)
+    {
+        var d = Header;
+        foreach (var part in path.Split('/'))
+            d = (Dictionary<string, object>)((Dictionary<string, object>)d["files"])[part];
+        return d;
+    }
+
+    // Rewrites the archive: overrides replace/add files, removals drop them. Data is re-laid out sequentially.
+    public byte[] Build(Dictionary<string, byte[]> overrides, IEnumerable<string> removals)
+    {
+        foreach (var p in removals)
+        {
+            int i = p.LastIndexOf('/');
+            ((Dictionary<string, object>)Dir(p.Substring(0, i))["files"]).Remove(p.Substring(i + 1));
+        }
+        foreach (var kv in overrides)
+        {
+            int i = kv.Key.LastIndexOf('/');
+            var files = (Dictionary<string, object>)Dir(kv.Key.Substring(0, i))["files"];
+            string name = kv.Key.Substring(i + 1);
+            if (!files.ContainsKey(name)) files[name] = new Dictionary<string, object> { { "size", 0 }, { "offset", "0" } };
+        }
+
+        var data = new MemoryStream();
+        foreach (var kv in Files())
+        {
+            byte[] bytes;
+            if (overrides.TryGetValue(kv.Key, out bytes)) kv.Value["integrity"] = Integrity(bytes);
+            else bytes = Read(kv.Value);
+            kv.Value["offset"] = data.Length.ToString();
+            kv.Value["size"] = bytes.Length;
+            data.Write(bytes, 0, bytes.Length);
+        }
+
+        byte[] str = Encoding.UTF8.GetBytes(Json().Serialize(Header));
+        int pad = (4 - str.Length % 4) % 4;
+        var o = new MemoryStream();
+        var w = new BinaryWriter(o);
+        w.Write((uint)4);
+        w.Write((uint)(8 + str.Length + pad));      // header pickle size
+        w.Write((uint)(4 + str.Length + pad));      // pickle payload size
+        w.Write((uint)str.Length);
+        w.Write(str);
+        w.Write(new byte[pad]);
+        data.WriteTo(o);
+        return o.ToArray();
+    }
+
+    static Dictionary<string, object> Integrity(byte[] b)
+    {
+        const int block = 4 * 1024 * 1024;
+        var blocks = new List<object>();
+        using (var sha = SHA256.Create())
+        {
+            for (int i = 0; i < b.Length || (i == 0 && b.Length == 0); i += block)
+                blocks.Add(Hex(sha.ComputeHash(b, i, Math.Min(block, b.Length - i))));
+            return new Dictionary<string, object> {
+                { "algorithm", "SHA256" }, { "hash", Hex(sha.ComputeHash(b)) }, { "blockSize", block }, { "blocks", blocks } };
+        }
+    }
+
+    public static string Hex(byte[] h) { return BitConverter.ToString(h).Replace("-", "").ToLowerInvariant(); }
+}
+
+static class Mod
+{
+    const string MarkStart = "<!-- aula-mod -->";
+    const string Block = "<!-- aula-mod -->\n<link rel=\"stylesheet\" href=\"./aula-mod.css\">\n<script src=\"./aula-mod.js\"></script>\n<!-- /aula-mod -->\n";
+    // every embedded resource is a mod file served from dist/ (css, js, bundled fonts); all are named aula-mod*
+    static readonly string[] ModFiles = Assembly.GetExecutingAssembly().GetManifestResourceNames().Select(n => "dist/" + n).ToArray();
+    static bool IsMod(string path) { return path.StartsWith("dist/aula-mod"); }
+    public static Action<string> Log = Console.WriteLine;
+
+    public static string FindInstall()
+    {
+        var c = new List<string> {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Aula Hub"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Aula Hub"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Aula Hub"),
+        };
+        foreach (var hive in new[] { Registry.LocalMachine, Registry.CurrentUser })
+            foreach (var root in new[] { @"Software\Microsoft\Windows\CurrentVersion\Uninstall", @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" })
+                using (var k = hive.OpenSubKey(root))
+                    if (k != null)
+                        foreach (var n in k.GetSubKeyNames())
+                            using (var s = k.OpenSubKey(n))
+                            {
+                                var name = s == null ? null : s.GetValue("DisplayName") as string;
+                                if (name == null || name.IndexOf("Aula Hub", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                                var loc = s.GetValue("InstallLocation") as string;
+                                if (!string.IsNullOrEmpty(loc)) c.Insert(0, loc.Trim('"'));
+                            }
+        return c.FirstOrDefault(IsInstall);
+    }
+
+    // is the mod in this install? reads only the archive header and index.html, not the whole archive
+    public static bool Installed(string dir)
+    {
+        using (var f = File.OpenRead(Path.Combine(dir, "resources", "app.asar")))
+        {
+            var r = new BinaryReader(f);
+            f.Position = 4; uint headerSize = r.ReadUInt32();
+            f.Position = 12; int len = r.ReadInt32();
+            var h = (Dictionary<string, object>)Asar.Json().DeserializeObject(Encoding.UTF8.GetString(r.ReadBytes(len)));
+            Func<Dictionary<string, object>, string, Dictionary<string, object>> sub = (d, n) => (Dictionary<string, object>)((Dictionary<string, object>)d["files"])[n];
+            var e = sub(sub(h, "dist"), "index.html");
+            f.Position = 8 + headerSize + long.Parse((string)e["offset"]);
+            return Encoding.UTF8.GetString(r.ReadBytes(Convert.ToInt32(e["size"]))).Contains(MarkStart);
+        }
+    }
+
+    public static bool IsInstall(string dir)
+    {
+        return dir != null && File.Exists(Path.Combine(dir, "Aula Hub.exe")) && File.Exists(Path.Combine(dir, "resources", "app.asar"));
+    }
+
+    // Electron fuse "EnableEmbeddedAsarIntegrityValidation": if on, a modified app.asar won't load.
+    static bool IntegrityFuseOn(string exe)
+    {
+        byte[] b = File.ReadAllBytes(exe);
+        byte[] s = Encoding.ASCII.GetBytes("dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX");
+        for (int i = 0; i < b.Length - s.Length - 8; i++)
+        {
+            int j = 0;
+            while (j < s.Length && b[i + j] == s[j]) j++;
+            if (j == s.Length) return b[i + s.Length + 2 + 4] == (byte)'1';
+        }
+        return false;
+    }
+
+    static byte[] Res(string name)
+    {
+        using (var st = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+        using (var m = new MemoryStream()) { st.CopyTo(m); return m.ToArray(); }
+    }
+
+    static void CloseApp()
+    {
+        var ps = Process.GetProcessesByName("Aula Hub");
+        if (ps.Length == 0) return;
+        Log("Đang đóng Aula Hub...");
+        foreach (var p in ps) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+        System.Threading.Thread.Sleep(1000);
+    }
+
+    public static void Run(string dir, bool install)
+    {
+        if (!IsInstall(dir)) throw new Exception("Không tìm thấy Aula Hub tại: " + dir);
+        string exe = Path.Combine(dir, "Aula Hub.exe");
+        string asarPath = Path.Combine(dir, "resources", "app.asar");
+        string backup = asarPath + ".aula-mod-backup";
+        string tmp = asarPath + ".aula-mod-tmp";
+
+        if (install && IntegrityFuseOn(exe))
+            throw new Exception("Phiên bản Aula Hub này bật kiểm tra toàn vẹn app.asar. Mod sẽ làm app không chạy, nên không cài.");
+
+        CloseApp();
+        Log("Đọc " + asarPath);
+        var before = Asar.Load(asarPath);
+        var beforeFiles = before.Files();
+        if (!beforeFiles.ContainsKey("dist/index.html")) throw new Exception("app.asar không có dist/index.html — cấu trúc lạ, dừng lại.");
+        string html = Encoding.UTF8.GetString(before.Read(beforeFiles["dist/index.html"]));
+        bool modded = html.Contains(MarkStart);
+
+        if (!install && !modded) { Log("Mod chưa được cài, không có gì để gỡ."); return; }
+
+        // strip any existing block (re-install / uninstall), then add a fresh one for install
+        if (modded)
+        {
+            int a = html.IndexOf(MarkStart), z = html.IndexOf("<!-- /aula-mod -->\n", a);
+            html = html.Remove(a, z + "<!-- /aula-mod -->\n".Length - a);
+        }
+        else
+        {
+            Log("Sao lưu bản gốc -> " + Path.GetFileName(backup));
+            File.Copy(asarPath, backup, true);
+        }
+        if (install)
+        {
+            // in <head>, after the app's own styles: the mod's CSS wins and is in place before the first paint
+            int head = html.IndexOf("</head>");
+            if (head < 0) throw new Exception("index.html không có </head>.");
+            html = html.Insert(head, Block);
+        }
+
+        var overrides = new Dictionary<string, byte[]> { { "dist/index.html", Encoding.UTF8.GetBytes(html) } };
+        var removals = new List<string>();
+        if (install) foreach (var f in ModFiles) overrides[f] = Res(f.Substring("dist/".Length));
+        // uninstall, or files an older version added that this one no longer ships
+        foreach (var f in beforeFiles.Keys) if (IsMod(f) && !(install && ModFiles.Contains(f))) removals.Add(f);
+
+        Log("Ghi app.asar mới...");
+        var src = Asar.Load(asarPath); // fresh copy: Build mutates the header
+        File.WriteAllBytes(tmp, src.Build(overrides, removals));
+
+        // ---- verify: everything except index.html + mod files is byte-identical ----
+        var after = Asar.Load(tmp);
+        var afterFiles = after.Files();
+        int same = 0;
+        using (var sha = SHA256.Create())
+            foreach (var kv in beforeFiles)
+            {
+                if (kv.Key == "dist/index.html" || IsMod(kv.Key)) continue;
+                Dictionary<string, object> e;
+                if (!afterFiles.TryGetValue(kv.Key, out e) ||
+                    Asar.Hex(sha.ComputeHash(before.Read(kv.Value))) != Asar.Hex(sha.ComputeHash(after.Read(e))))
+                {
+                    File.Delete(tmp);
+                    throw new Exception("Kiểm tra thất bại ở " + kv.Key + " — không thay đổi gì.");
+                }
+                same++;
+            }
+        string newHtml = Encoding.UTF8.GetString(after.Read(afterFiles["dist/index.html"]));
+        if (newHtml.Contains(MarkStart) != install) { File.Delete(tmp); throw new Exception("Kiểm tra index.html thất bại — không thay đổi gì."); }
+        Log("Đã xác minh " + same + " tệp gốc (gồm toàn bộ backend/driver) giống hệt từng byte.");
+
+        File.Delete(asarPath);
+        File.Move(tmp, asarPath);
+        Log(install ? "✔ Đã cài mod." : "✔ Đã gỡ mod, giao diện gốc được khôi phục.");
+        Process.Start("explorer.exe", "\"" + exe + "\""); // explorer -> app starts un-elevated
+    }
+}
+
+// ---------- GUI: dark, rounded, one card for the detected app, big actions, live log ----------
+static class Th
+{
+    public static readonly Color Bg = Color.FromArgb(13, 14, 18), Card = Color.FromArgb(23, 24, 30), Line = Color.FromArgb(42, 44, 54),
+        Text = Color.FromArgb(236, 238, 244), Mute = Color.FromArgb(138, 144, 160), Accent = Color.FromArgb(76, 125, 255),
+        Accent2 = Color.FromArgb(150, 90, 255), Ok = Color.FromArgb(34, 197, 94), Warn = Color.FromArgb(245, 158, 11), Bad = Color.FromArgb(239, 68, 68);
+    static bool Has(string n) { foreach (var f in FontFamily.Families) if (f.Name == n) return true; return false; }
+    public static readonly string Icons = Has("Segoe Fluent Icons") ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";
+    public static readonly string Mono = Has("Cascadia Mono") ? "Cascadia Mono" : "Consolas";
+    public static Font F(float size, FontStyle st) { return new Font(st == FontStyle.Bold ? "Segoe UI Semibold" : "Segoe UI", size, st == FontStyle.Bold ? FontStyle.Regular : st); }
+    public static Font F(float size) { return F(size, FontStyle.Regular); }
+    public static GraphicsPath Round(RectangleF r, float rad)
+    {
+        var p = new GraphicsPath(); float d = Math.Min(rad * 2, Math.Min(r.Width, r.Height));
+        p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        p.CloseFigure(); return p;
+    }
+    public static Color Mix(Color a, Color b, float t) { return Color.FromArgb((int)(a.R * t + b.R * (1 - t)), (int)(a.G * t + b.G * (1 - t)), (int)(a.B * t + b.B * (1 - t))); }
+    public static void Smooth(Graphics g) { g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; }
+}
+
+// painted controls share these styles: own painting, double buffered, see-through to the parent
+class Painted : Control
+{
+    public Painted()
+    {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                 ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
+    }
+}
+
+class Card : Panel
+{
+    public Color Fill = Th.Card;
+    public Card()
+    {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                 ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Th.Smooth(e.Graphics);
+        using (var p = Th.Round(new RectangleF(.5f, .5f, Width - 1, Height - 1), 14))
+        using (var b = new SolidBrush(Fill)) using (var pen = new Pen(Th.Line)) { e.Graphics.FillPath(b, p); e.Graphics.DrawPath(pen, p); }
+    }
+}
+
+class Logo : Painted
+{
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; Th.Smooth(g);
+        var r = new RectangleF(0, 0, Width - 1, Height - 1);
+        using (var p = Th.Round(r, Width * .28f))
+        using (var b = new LinearGradientBrush(r, Th.Accent, Th.Accent2, 45f)) g.FillPath(b, p);
+        using (var f = new Font(Th.Icons, Height * .36f)) using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            g.DrawString("", f, Brushes.White, new RectangleF(0, 1, Width, Height), sf);
+    }
+}
+
+class RButton : Painted
+{
+    public bool Primary; public string Glyph = "";
+    bool hover, down;
+    public RButton() { Cursor = Cursors.Hand; TabStop = true; SetStyle(ControlStyles.Selectable, true); Font = Th.F(10.5f, FontStyle.Bold); }
+    protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { hover = down = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
+    protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
+    protected override void OnEnabledChanged(EventArgs e) { Cursor = Enabled ? Cursors.Hand : Cursors.Default; Invalidate(); base.OnEnabledChanged(e); }
+    protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
+    protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+    protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+    protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) OnClick(EventArgs.Empty); base.OnKeyDown(e); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; Th.Smooth(g);
+        Color fill = Primary ? Th.Accent : Th.Card, line = Primary ? Th.Accent : Th.Line, fg = Primary ? Color.White : Th.Text;
+        if (hover && Enabled) { fill = Primary ? Th.Mix(Color.White, Th.Accent, .12f) : Th.Mix(Color.White, Th.Card, .05f); line = Primary ? fill : Th.Mix(Color.White, Th.Line, .15f); }
+        if (down && Enabled) fill = Primary ? Th.Mix(Color.Black, Th.Accent, .15f) : Th.Bg;
+        if (!Enabled) { fill = Th.Mix(fill, Th.Bg, .35f); line = Th.Mix(line, Th.Bg, .5f); fg = Th.Mix(fg, Th.Bg, .4f); }
+        var r = new RectangleF(.5f, .5f, Width - 1, Height - 1);
+        using (var p = Th.Round(r, Height / 2f)) using (var b = new SolidBrush(fill)) using (var pen = new Pen(line)) { g.FillPath(b, p); g.DrawPath(pen, p); }
+        if (Focused && ShowFocusCues) using (var p = Th.Round(new RectangleF(2.5f, 2.5f, Width - 6, Height - 6), Height / 2f - 2)) using (var pen = new Pen(Color.FromArgb(120, fg))) g.DrawPath(pen, p);
+        using (var gf = new Font(Th.Icons, Font.Size * .95f)) using (var b = new SolidBrush(fg))
+        {
+            var ts = g.MeasureString(Text, Font); var gs = Glyph == "" ? SizeF.Empty : g.MeasureString(Glyph, gf);
+            float gap = Glyph == "" ? 0 : 6, x = (Width - ts.Width - gs.Width - gap) / 2;
+            if (Glyph != "") g.DrawString(Glyph, gf, b, x, (Height - gs.Height) / 2 + 1);
+            g.DrawString(Text, Font, b, x + gs.Width + gap, (Height - ts.Height) / 2);
+        }
+    }
+}
+
+// rounded status chip: tinted background, coloured dot and text
+class Pill : Painted
+{
+    public Color Tone = Th.Mute;
+    public Pill() { Font = Th.F(9f, FontStyle.Bold); }
+    public void Set(string text, Color tone) { Text = text; Tone = tone; Invalidate(); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; Th.Smooth(g);
+        var ts = g.MeasureString(Text, Font); float w = ts.Width + 30, x = Width - w;
+        using (var p = Th.Round(new RectangleF(x, .5f, w - 1, Height - 1), Height / 2f))
+        using (var b = new SolidBrush(Color.FromArgb(34, Tone))) using (var pen = new Pen(Color.FromArgb(70, Tone))) { g.FillPath(b, p); g.DrawPath(pen, p); }
+        using (var b = new SolidBrush(Tone)) { g.FillEllipse(b, x + 11, Height / 2f - 3, 6, 6); g.DrawString(Text, Font, b, x + 21, (Height - ts.Height) / 2); }
+    }
+}
+
+// thin progress line; while busy a segment sweeps across it
+class Bar : Painted
+{
+    readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 16 };
+    float pos;
+    public Bar() { t.Tick += (s, e) => { pos = (pos + .012f) % 1.4f; Invalidate(); }; }
+    public bool Busy { get { return t.Enabled; } set { t.Enabled = value; pos = 0; Invalidate(); } }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        if (!Busy) return;   // only shown while working
+        var g = e.Graphics; Th.Smooth(g);
+        using (var p = Th.Round(new RectangleF(0, 0, Width, Height), Height / 2f)) using (var b = new SolidBrush(Th.Line)) g.FillPath(b, p);
+        float w = Width * .3f, x = (pos - .3f) * Width;
+        var r = RectangleF.Intersect(new RectangleF(x, 0, w, Height), new RectangleF(0, 0, Width, Height));
+        if (r.Width <= 1) return;
+        using (var p = Th.Round(r, Height / 2f)) using (var b = new LinearGradientBrush(new RectangleF(x - 1, 0, w + 2, Height), Th.Accent, Th.Accent2, 0f)) g.FillPath(b, p);
+    }
+}
+
+class Ui : Form
+{
+    const string Tested = "1.1.22";   // the Aula Hub version the mod was built and checked against
+    readonly Label appName = new Label(), appPath = new Label(), compat = new Label();
+    readonly Pill state = new Pill();
+    readonly RButton install = new RButton(), remove = new RButton(), change = new RButton();
+    readonly Bar bar = new Bar();
+    readonly TextBox log = new TextBox();
+    string dir;
+    bool busy;
+
+    Ui()
+    {
+        Text = "AULA Hub Mod";
+        AutoScaleDimensions = new SizeF(96f, 96f); AutoScaleMode = AutoScaleMode.Dpi;
+        ClientSize = new Size(600, 470);
+        FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
+        BackColor = Th.Bg; ForeColor = Th.Text; Font = Th.F(9.5f); DoubleBuffered = true;
+        try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+
+        // header
+        var logo = new Logo { Bounds = new Rectangle(28, 28, 52, 52) };
+        var title = new Label { Text = "AULA Hub Mod", Font = Th.F(18f, FontStyle.Bold), AutoSize = true, Location = new Point(92, 24), BackColor = Color.Transparent };
+        var sub = new Label { Text = "Giao diện mới cho Aula Hub — chỉ thay đổi giao diện, không đụng tới thiết bị.", AutoSize = true,
+            Location = new Point(94, 60), ForeColor = Th.Mute, BackColor = Color.Transparent };
+
+        // detected app
+        var host = new Card { Bounds = new Rectangle(28, 104, 544, 96) };
+        appName.SetBounds(18, 14, 360, 24); appName.Font = Th.F(11.5f, FontStyle.Bold); appName.BackColor = Th.Card;
+        appPath.SetBounds(19, 40, 360, 20); appPath.ForeColor = Th.Mute; appPath.AutoEllipsis = true; appPath.BackColor = Th.Card;
+        compat.SetBounds(19, 64, 360, 20); compat.Font = Th.F(8.75f); compat.BackColor = Th.Card;
+        state.SetBounds(544 - 18 - 160, 14, 160, 26); state.BackColor = Th.Card;
+        change.SetBounds(544 - 18 - 132, 52, 132, 30); change.Text = "Đổi thư mục"; change.Glyph = ""; change.Font = Th.F(9f, FontStyle.Bold);
+        change.Click += (s, e) => Pick();
+        host.Controls.AddRange(new Control[] { appName, appPath, compat, state, change });
+
+        // actions
+        install.SetBounds(28, 216, 360, 50); install.Primary = true;
+        remove.SetBounds(400, 216, 172, 50); remove.Text = "Gỡ mod"; remove.Glyph = "";
+        install.Click += (s, e) => Go(true);
+        remove.Click += (s, e) => Go(false);
+        bar.SetBounds(28, 282, 544, 4);
+
+        // log
+        var logCard = new Card { Bounds = new Rectangle(28, 298, 544, 128) };
+        var logTitle = new Label { Text = "NHẬT KÝ", Font = Th.F(8f, FontStyle.Bold), ForeColor = Th.Mute, AutoSize = true, Location = new Point(16, 12), BackColor = Th.Card };
+        log.SetBounds(16, 34, 512, 82); log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.None; log.WordWrap = true;
+        log.BorderStyle = BorderStyle.None; log.BackColor = Th.Card; log.ForeColor = Th.Mute; log.Font = new Font(Th.Mono, 8.75f); log.TabStop = false;
+        logCard.Controls.AddRange(new Control[] { logTitle, log });
+
+        var foot = new Label { Text = "Dùng cá nhân, phi thương mại · Không liên kết với AULA · Đã thử trên Aula Hub " + Tested,
+            AutoSize = true, Location = new Point(28, 440), ForeColor = Th.Mix(Th.Mute, Th.Bg, .7f), Font = Th.F(8.5f), BackColor = Color.Transparent };
+
+        Controls.AddRange(new Control[] { logo, title, sub, host, install, remove, bar, logCard, foot });
+        Mod.Log = m => BeginInvoke((Action)(() => { log.AppendText((log.TextLength > 0 ? Environment.NewLine : "") + m); log.ScrollToCaret(); }));
+        dir = Mod.FindInstall();
+        Shown += (s, e) => { Mod.Log(dir == null ? "Không tự tìm thấy Aula Hub — bấm “Đổi thư mục” để chỉ chỗ cài." : "Tìm thấy Aula Hub: " + dir); Check(); };
+    }
+
+    // Windows 11: dark title bar in the window's own colour
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        int on = 1, cap = Th.Bg.R | Th.Bg.G << 8 | Th.Bg.B << 16;
+        try { DwmSetWindowAttribute(Handle, 20, ref on, 4); DwmSetWindowAttribute(Handle, 35, ref cap, 4); } catch { }
+    }
+
+    // soft accent glow behind the header
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        base.OnPaintBackground(e);
+        var g = e.Graphics; Th.Smooth(g);
+        var r = new RectangleF(-ClientSize.Width * .2f, -ClientSize.Height * .55f, ClientSize.Width * 1.4f, ClientSize.Height * .95f);
+        using (var p = new GraphicsPath()) { p.AddEllipse(r);
+            using (var b = new PathGradientBrush(p) { CenterColor = Color.FromArgb(70, Th.Accent), SurroundColors = new[] { Color.FromArgb(0, Th.Accent) }, CenterPoint = new PointF(ClientSize.Width * .3f, 0) }) g.FillPath(b, p); }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        // app.asar is being rewritten: closing now could leave a half-written archive
+        if (busy) { e.Cancel = true; Mod.Log("Đang ghi app.asar — chờ xong rồi hãy đóng."); }
+        base.OnFormClosing(e);
+    }
+
+    void Pick()
+    {
+        using (var d = new FolderBrowserDialog { Description = "Chọn thư mục cài Aula Hub (có “Aula Hub.exe”)" })
+        {
+            if (dir != null) d.SelectedPath = dir;
+            if (d.ShowDialog(this) != DialogResult.OK) return;
+            dir = d.SelectedPath; Mod.Log("Thư mục: " + dir); Check();
+        }
+    }
+
+    // reads the app's version and whether the mod is in it, off the UI thread (the archive is large)
+    void Check()
+    {
+        string d = dir;
+        appName.Text = "Đang kiểm tra..."; appPath.Text = d ?? ""; compat.Text = ""; state.Set("...", Th.Mute);
+        install.Enabled = remove.Enabled = false; install.Text = "Cài mod"; install.Glyph = "";
+        new System.Threading.Thread(() =>
+        {
+            bool found = Mod.IsInstall(d); string ver = null; bool? on = null; string err = null;
+            if (found)
+            {
+                try { ver = FileVersionInfo.GetVersionInfo(Path.Combine(d, "Aula Hub.exe")).ProductVersion; } catch { }
+                try { on = Mod.Installed(d); } catch (Exception ex) { err = ex.Message; }
+            }
+            BeginInvoke((Action)(() => ShowState(found, ver, on, err)));
+        }) { IsBackground = true }.Start();
+    }
+
+    void ShowState(bool found, string ver, bool? on, string err)
+    {
+        if (!found)
+        {
+            appName.Text = "Chưa tìm thấy Aula Hub"; appPath.Text = dir ?? "Bấm “Đổi thư mục” để chọn chỗ cài";
+            compat.Text = ""; state.Set("Không có app", Th.Bad); return;
+        }
+        string v = ver == null ? "" : string.Join(".", ver.Split('.').Take(3));
+        appName.Text = "Aula Hub" + (v == "" ? "" : " " + v);
+        bool tested = v == Tested;
+        compat.ForeColor = tested ? Th.Ok : Th.Warn;
+        compat.Text = tested ? "✓  Phiên bản này đã được kiểm tra" : "⚠  Mod làm trên bản " + Tested + " — bản này có thể hiển thị sai";
+        if (err != null) { state.Set("Không đọc được", Th.Bad); Mod.Log("✖ " + err); return; }
+        state.Set(on == true ? "Đã cài mod" : "Chưa cài mod", on == true ? Th.Ok : Th.Mute);
+        install.Text = on == true ? "Cập nhật mod" : "Cài mod"; install.Glyph = on == true ? "" : "";
+        install.Enabled = true; remove.Enabled = on == true;
+    }
+
+    void Go(bool inst)
+    {
+        if (busy || !install.Enabled) return;
+        busy = true; install.Enabled = remove.Enabled = change.Enabled = false; bar.Busy = true; UseWaitCursor = true;
+        Mod.Log(inst ? "— Bắt đầu cài —" : "— Bắt đầu gỡ —");
+        string d = dir;
+        new System.Threading.Thread(() =>
+        {
+            try { Mod.Run(d, inst); }
+            catch (Exception ex) { Mod.Log("✖ " + ex.Message); }
+            BeginInvoke((Action)(() => { busy = false; bar.Busy = false; UseWaitCursor = false; change.Enabled = true; Check(); }));
+        }).Start();
+    }
+
+    [STAThread]
+    static int Main(string[] args)
+    {
+        string dir = null; bool? install = null;
+        foreach (var a in args)
+        {
+            if (a.Equals("/install", StringComparison.OrdinalIgnoreCase)) install = true;
+            else if (a.Equals("/uninstall", StringComparison.OrdinalIgnoreCase)) install = false;
+            else if (a.StartsWith("/path=", StringComparison.OrdinalIgnoreCase)) dir = a.Substring(6).Trim('"');
+        }
+        if (install == null)
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Ui());
+            return 0;
+        }
+        var logFile = Path.Combine(Path.GetTempPath(), "aula-mod-install.log");
+        File.WriteAllText(logFile, "");
+        Mod.Log = m => File.AppendAllText(logFile, m + Environment.NewLine);
+        try { Mod.Run(dir ?? Mod.FindInstall(), install.Value); return 0; }
+        catch (Exception ex) { Mod.Log("✖ " + ex.Message); return 1; }
+    }
+}
