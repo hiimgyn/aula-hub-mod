@@ -4,3 +4,5 @@ dist/
 work/
 *.bak
 *.log
+# brainstorm mockups and plan-execution ledgers (scratch)
+.superpowers/

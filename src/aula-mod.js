@@ -131,6 +131,7 @@
       '--m-accent': p.accent,
       '--m-on-accent': onColor(p.accent),
       '--m-glow': p.glow ? `0 4px 16px rgba(${r},${g},${b},.35)` : 'none',
+      '--m-glow-k': p.glow ? 1 : 0,   // scales every other accent glow
       '--m-text': p.text,
       '--m-surface': `rgba(${sr},${sg},${sb},${p.surfaceAlpha / 100})`,
       '--m-surface-solid': p.surface,
@@ -178,11 +179,11 @@
       shape: 'Shape & type', radius: 'Corner radius', scale: 'Min. font size', font: 'Font',
       backup: 'Backup', exportFile: 'Export .json', importFile: 'Import .json', copy: 'Copy config', copied: 'Copied ✓',
       reset: 'Reset', bad: 'Invalid file', imported: 'Imported ✓', search: 'Search commands…', kbHint: 'Pick a mouse button above, then press a key to assign it', pickBtn: 'Pick a mouse button above first, then a command for it',
-      noMacro: 'No shortcut commands yet: create one in Shortcut Commands first', emptyMacro: '{m} has no actions yet, so it was not assigned (the button would stop working): record it first', openMacro: 'Record it', dpiLevels: 'DPI levels', dpiLevel: 'Level', editMacros: 'Edit shortcut commands', steps: '{n} actions', empty: 'empty', macroEmpty: 'No actions yet', pressKey: 'Press a key', macroHint: 'No actions yet. Press Start Recording and type, or insert a key below.', cta: 'Customize  →',
+      noMacro: 'No shortcut commands yet: create one in Shortcut Commands first', emptyMacro: '{m} has no actions yet, so it was not assigned (the button would stop working): record it first', openMacro: 'Record it', dpiLevels: 'DPI levels', dpiLevel: 'Level', dpiSub: 'Drag a column to change a level, click it to switch', pollSub: 'How often the mouse reports to the PC', feel: '1 inch ≈ {v} screen', feelTip: 'Assumes Windows pointer speed 6/11 with Enhance pointer precision off', editMacros: 'Edit shortcut commands', steps: '{n} actions', empty: 'empty', macroEmpty: 'No actions yet', pressKey: 'Press a key', macroHint: 'No actions yet. Press Start Recording and type, or insert a key below.', cta: 'Customize  →',
       hello: 'Hello', homeSub: 'Manage your AULA devices, customize your experience.', home: 'Home', live: 'live', settings: 'Settings',
       qKeys: 'Key Mapping', qKeysSub: 'Buttons & bindings', qDpi: 'DPI', qDpiSub: 'Levels & polling rate', qMacro: 'Shortcuts', qMacroSub: 'Macros & commands',
       qParams: 'Parameters', qParamsSub: 'LOD, debounce, sleep', quick: 'Quick Access', status: 'Device Status', bat: 'Battery', connected: 'Connected',
-      noBat: 'Open it once to read', usb: 'USB', noBatt: 'No battery', noDevice: 'No device connected', yourName: 'Your name', bgAurora: 'Gradient', wake: 'Plug it in or wake it up',
+      noBat: 'Open it once to read', usb: 'USB', noBatt: 'No battery', noDevice: 'No device connected', charging: 'Charging', yourName: 'Your name', bgAurora: 'Gradient', wake: 'Plug it in or wake it up',
       devTitle: 'Choose a device', now: 'just now', min: 'min ago', hr: 'h ago', day: 'd ago', update: 'Update {v}', updateTip: 'A new version of the mod is out: open the download page',
     },
     vi: {
@@ -197,11 +198,11 @@
       shape: 'Hình dạng & chữ', radius: 'Bo góc', scale: 'Cỡ chữ tối thiểu', font: 'Font',
       backup: 'Sao lưu', exportFile: 'Xuất file .json', importFile: 'Nhập file .json', copy: 'Copy mã cấu hình', copied: 'Đã copy ✓',
       reset: 'Mặc định', bad: 'File không hợp lệ', imported: 'Đã nhập ✓', search: 'Tìm lệnh…', kbHint: 'Chọn nút chuột ở trên, rồi bấm một phím để gán', pickBtn: 'Chọn một nút chuột ở trên trước, rồi chọn lệnh cho nút đó',
-      noMacro: 'Chưa có lệnh tắt nào: tạo trong Shortcut Commands trước', emptyMacro: '{m} chưa có thao tác nào nên không gán (nút sẽ bị chết): ghi macro trước', openMacro: 'Ghi macro', dpiLevels: 'Các mức DPI', dpiLevel: 'Mức', editMacros: 'Sửa lệnh tắt', steps: '{n} thao tác', empty: 'trống', macroEmpty: 'Chưa có thao tác', pressKey: 'Nhấn phím', macroHint: 'Chưa có thao tác. Bấm Start Recording rồi gõ phím, hoặc chèn phím ở dưới.', cta: 'Tùy chỉnh  →',
+      noMacro: 'Chưa có lệnh tắt nào: tạo trong Shortcut Commands trước', emptyMacro: '{m} chưa có thao tác nào nên không gán (nút sẽ bị chết): ghi macro trước', openMacro: 'Ghi macro', dpiLevels: 'Các mức DPI', dpiLevel: 'Mức', dpiSub: 'Kéo cột để đổi mức, bấm để chuyển mức', pollSub: 'Số lần chuột báo về máy tính mỗi giây', feel: '1 inch ≈ {v} màn hình', feelTip: 'Tính với tốc độ con trỏ Windows 6/11 và tắt Enhance pointer precision', editMacros: 'Sửa lệnh tắt', steps: '{n} thao tác', empty: 'trống', macroEmpty: 'Chưa có thao tác', pressKey: 'Nhấn phím', macroHint: 'Chưa có thao tác. Bấm Start Recording rồi gõ phím, hoặc chèn phím ở dưới.', cta: 'Tùy chỉnh  →',
       hello: 'Xin chào', homeSub: 'Quản lý thiết bị AULA, tùy biến theo cách của bạn.', home: 'Trang chủ', live: 'trực tiếp', settings: 'Cài đặt',
       qKeys: 'Gán phím', qKeysSub: 'Nút & chức năng', qDpi: 'DPI', qDpiSub: 'Mức DPI & tần số', qMacro: 'Phím tắt', qMacroSub: 'Macro & lệnh',
       qParams: 'Thông số', qParamsSub: 'LOD, debounce, ngủ', quick: 'Truy cập nhanh', status: 'Trạng thái thiết bị', bat: 'Pin', connected: 'Đã kết nối',
-      noBat: 'Mở 1 lần để đọc pin', usb: 'USB', noBatt: 'Không dùng pin', noDevice: 'Chưa có thiết bị nào', yourName: 'Tên của bạn', bgAurora: 'Dải màu', wake: 'Cắm dây hoặc đánh thức thiết bị',
+      noBat: 'Mở 1 lần để đọc pin', usb: 'USB', noBatt: 'Không dùng pin', noDevice: 'Chưa có thiết bị nào', charging: 'Đang sạc', yourName: 'Tên của bạn', bgAurora: 'Dải màu', wake: 'Cắm dây hoặc đánh thức thiết bị',
       devTitle: 'Chọn thiết bị', now: 'vừa xong', min: 'phút trước', hr: 'giờ trước', day: 'ngày trước', update: 'Bản mới {v}', updateTip: 'Đã có bản mod mới: mở trang tải về',
     },
   }
@@ -469,52 +470,69 @@
     floatRaf = requestAnimationFrame(floatCards)
   }
 
-  // DPI Settings: all levels on one bar (log scale, so low levels don't bunch up), one handle each. Dragging a handle
-  // types the new value into that level's own number field, as a user would; a plain click picks the level.
+  // DPI Settings: an equalizer, one column per level standing on that level's card (log scale, so low levels don't bunch
+  // up; equal values never hide each other). Dragging a column types the new value into that level's own number field,
+  // as a user would; a plain click picks the level. Under each number: how far 1 inch of mouse travel moves the cursor.
   const dpiBar = document.createElement('div'); dpiBar.className = 'aula-mod-dpibar'
-  let dpiRaf = 0, dpiDrag = null
+  let dpiRaf = 0, dpiDrag = null, pollKnob = null
   const dpiInputs = () => [...document.querySelectorAll('.dpi-info-content .dpi-item')].map(it => it.querySelector('input'))
   const dpiRange = i => [+i?.getAttribute('aria-valuemin') || 100, +i?.getAttribute('aria-valuemax') || 26000, +i?.getAttribute('step') || 50]
-  const kfmt = v => v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0).replace(/\.0$/, '') + 'K' : String(v)
+  // 1 count = 1 physical pixel at Windows pointer speed 6/11 without "Enhance pointer precision"
+  const feel = dpi => { const p = dpi / (screen.width * devicePixelRatio); return p < 1 ? Math.round(p * 100) + '%' : p.toFixed(1).replace(/\.0$/, '') + '×' }
   function dpiFrame() {
     dpiRaf = 0
     const content = S.enabled && document.querySelector('.dpi-info-content'), inputs = content ? dpiInputs() : []
-    if (!content) return dpiBar.remove()
+    if (!content) { pollKnob?.el.remove(); pollKnob = null; dpiDrag = null; return dpiBar.remove() }
+    // polling rate: the Parameter knob, clicking the app's own (hidden) dropdown items
+    const poll = document.querySelector('.dpi-info-template .w-216px')
+    if (poll?.querySelector('.select-item')) {
+      if (pollKnob?.c !== poll) { pollKnob?.el.remove(); pollKnob = makeKnob(poll, { item: '.select-item', on: 'active-select' }); pollKnob.c = poll }
+      if (pollKnob.el.parentElement !== poll) poll.append(pollKnob.el)
+      drawKnob(pollKnob)
+    }
     if (!inputs.length || inputs.some(i => !i)) { dpiBar.remove(); dpiRaf = requestAnimationFrame(dpiFrame); return }
     const [min, max] = dpiRange(inputs[0]), pct = v => (Math.log(Math.min(max, Math.max(min, v))) - Math.log(min)) / (Math.log(max) - Math.log(min)) * 100
     if (dpiBar.nextElementSibling !== content) content.before(dpiBar)
-    const key = inputs.length + ':' + min + ':' + max
+    const key = String(inputs.length)
     if (dpiBar.dataset.key !== key) {
-      const ticks = [...new Set([min, 400, 800, 1600, 3200, 6400, 12800, 25600, max])].filter(v => v >= min && v <= max && (v === max || max / v > 1.15))
-      dpiBar.innerHTML = `<div class="track"><i class="fill"></i>${ticks.map(v => `<em style="--p:${pct(v)}%">${kfmt(v)}</em>`).join('')}</div>` +
-        inputs.map((_, i) => `<button type="button" data-i="${i}"><span></span></button>`).join('')
-      dpiBar.dataset.key = key
+      // header like a Parameter Settings card (texts come from CSS vars so a language switch needs no rebuild)
+      dpiBar.innerHTML = `<header class="status-header item-center">${svg('dpi')}<b></b><button type="button" class="add" hidden>${svg('plus')}<span></span></button></header><p class="status-subtitle"></p><div class="cols">` +
+        inputs.map((_, i) => `<div class="col" data-i="${i}"><div class="trk"><i class="fill"></i><button type="button" class="h" tabindex="-1"><span></span></button></div></div>`).join('') + '</div>'
+      dpiBar.dataset.key = key; dpiDrag = null
     }
-    const items = document.querySelectorAll('.dpi-info-content .dpi-item'), hs = dpiBar.querySelectorAll('button')
-    let lo = 100, hi = 0
+    // 2.9.5 adds levels with a button under the polling dropdown: shown here, in the levels card, and clicked through
+    const add = poll?.querySelector(':scope > :has(> [i-aula-adddpi])'), addBtn = dpiBar.querySelector('.add')
+    addBtn.hidden = !add
+    if (add && addBtn.lastChild.textContent !== add.textContent.trim()) addBtn.lastChild.textContent = add.textContent.trim()
+    if (dpiDrag && !dpiDrag.col.isConnected) dpiDrag = null   // the bar was moved or rebuilt mid-drag: drop it, never write
+    const items = document.querySelectorAll('.dpi-info-content .dpi-item'), cols = dpiBar.querySelectorAll('.col'), feelText = T('feel'), feelTip = T('feelTip')
     inputs.forEach((inp, i) => {
-      const v = dpiDrag?.i === i ? dpiDrag.v : +inp.value, h = hs[i], p = pct(v), on = items[i].classList.contains('active-dpi')
-      h.style.setProperty('--p', p + '%'); h.style.setProperty('--c', getComputedStyle(items[i].querySelector('.el-color-picker__color-inner') || items[i]).backgroundColor)
-      h.classList.toggle('on', on); h.classList.toggle('drag', dpiDrag?.i === i)
-      if (h.firstChild.textContent !== String(v)) h.firstChild.textContent = v
-      lo = Math.min(lo, p); hi = Math.max(hi, p)
+      const v = dpiDrag?.i === i ? dpiDrag.v : +inp.value, col = cols[i], it = items[i]
+      col.style.setProperty('--p', pct(v) + '%'); col.style.setProperty('--c', getComputedStyle(it.querySelector('.el-color-picker__color-inner') || it).backgroundColor)
+      col.classList.toggle('on', it.classList.contains('active-dpi')); col.classList.toggle('drag', dpiDrag?.i === i && dpiDrag.moved)
+      const b = col.querySelector('span'); if (b.textContent !== String(v)) b.textContent = v
+      // the readout lives in the app's card (re-added if Vue re-renders the card)
+      let f = it.querySelector(':scope > .aula-mod-feel'); if (!f) { f = document.createElement('i'); f.className = 'aula-mod-feel'; it.append(f) }
+      const t = feelText.replace('{v}', feel(+inp.value)); if (f.textContent !== t) f.textContent = t
+      if (f.title !== feelTip) f.title = feelTip
     })
-    dpiBar.style.setProperty('--lo', lo + '%'); dpiBar.style.setProperty('--hi', hi + '%')
     if (dpiDrag?.done && (+inputs[dpiDrag.i]?.value === dpiDrag.v || Date.now() - dpiDrag.done > 1500)) dpiDrag = null
     dpiRaf = requestAnimationFrame(dpiFrame)
   }
   dpiBar.addEventListener('pointerdown', e => {
-    const h = e.target.closest('button'); if (!h) return
-    e.preventDefault(); h.setPointerCapture(e.pointerId)
-    dpiDrag = { i: +h.dataset.i, v: +dpiInputs()[+h.dataset.i].value, x: e.clientX, moved: false }
+    const col = e.target.closest('.col'); if (!col || e.button) return
+    e.preventDefault(); col.setPointerCapture(e.pointerId)
+    dpiDrag = { i: +col.dataset.i, v: +dpiInputs()[+col.dataset.i].value, y: e.clientY, moved: false, col }
   })
   dpiBar.addEventListener('pointermove', e => {
     if (!dpiDrag || dpiDrag.done) return
-    if (Math.abs(e.clientX - dpiDrag.x) > 3) dpiDrag.moved = true
+    if (Math.abs(e.clientY - dpiDrag.y) > 3) dpiDrag.moved = true
     if (!dpiDrag.moved) return
-    const [min, max, step] = dpiRange(dpiInputs()[dpiDrag.i]), r = dpiBar.querySelector('.track').getBoundingClientRect()
-    const t = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
-    dpiDrag.v = Math.min(max, Math.max(min, Math.round(Math.exp(Math.log(min) + t * (Math.log(max) - Math.log(min))) / step) * step))
+    const [min, max, step] = dpiRange(dpiInputs()[dpiDrag.i]), r = dpiDrag.col.querySelector('.trk').getBoundingClientRect()
+    const t = Math.min(1, Math.max(0, 1 - (e.clientY - r.top) / r.height))
+    // snap to round numbers (the device's step is often 1, which makes a drag land on 1599 or 7780); typing stays exact
+    const raw = Math.exp(Math.log(min) + t * (Math.log(max) - Math.log(min))), q = Math.max(step, raw < 2000 ? 50 : raw < 10000 ? 100 : 500)
+    dpiDrag.v = Math.min(max, Math.max(min, Math.round(raw / q) * q))
   })
   const dpiUp = () => {
     if (!dpiDrag || dpiDrag.done) return
@@ -524,7 +542,11 @@
     inp.value = String(v)
     inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }))
   }
-  dpiBar.addEventListener('pointerup', dpiUp); dpiBar.addEventListener('pointercancel', dpiUp)
+  dpiBar.addEventListener('pointerup', dpiUp)
+  dpiBar.addEventListener('click', e => { if (e.target.closest('.add')) document.querySelector('.dpi-info-template .w-216px > :has(> [i-aula-adddpi])')?.click() })
+  // a cancel, or losing the capture before the release (bar detached, page left), throws the drag away instead of saving it
+  dpiBar.addEventListener('pointercancel', () => { if (!dpiDrag?.done) dpiDrag = null })
+  document.addEventListener('lostpointercapture', () => { if (dpiDrag && !dpiDrag.done) dpiDrag = null }, true)
 
   // Parameter Settings: rotary knobs for the stepped options (debounce, sleep) and the sensor angle. A knob picks an
   // option by clicking the app's own segment button, and sets the angle by dragging the app's own handle, as a user would.
@@ -540,11 +562,12 @@
     const o = { bubbles: true, button: 0, clientY: r.top + 4, clientX: r.left + 32 + (v + 30) / 60 * (r.width - 64) }
     btn.dispatchEvent(new MouseEvent('mousedown', o)); window.dispatchEvent(new MouseEvent('mousemove', o)); window.dispatchEvent(new MouseEvent('mouseup', o))
   }
-  function makeKnob(c) {
-    const sensor = c.matches('.sensor-container'), items = () => [...c.querySelectorAll('.aula-segment-item')]
+  // sel: which of the app's buttons are the options, and the class that marks the chosen one
+  function makeKnob(c, sel = { item: '.aula-segment-item', on: 'is-select-seg' }) {
+    const sensor = c.matches('.sensor-container'), items = () => [...c.querySelectorAll(sel.item)]
     const k = sensor
       ? { sensor, sweep: 90, min: -30, max: () => 30, get: () => Math.round(+c.querySelector('.sensor-num')?.textContent) || 0, set: v => dragSensor(c, v) }
-      : { sweep: 135, min: 0, max: () => items().length - 1, get: () => items().findIndex(i => i.classList.contains('is-select-seg')), set: v => items()[v]?.click() }
+      : { sweep: 135, min: 0, max: () => items().length - 1, get: () => items().findIndex(i => i.classList.contains(sel.on)), set: v => items()[v]?.click() }
     k.text = v => sensor ? (v > 0 ? '+' : '') + v + '°' : items()[v]?.textContent.trim() ?? '–'
     const el = k.el = document.createElement('div')
     el.className = 'aula-mod-knob' + (sensor ? ' sensor' : ''); el.tabIndex = 0; el.setAttribute('role', 'slider')
@@ -567,7 +590,8 @@
     const up = () => { if (!k.drag) return; const { v } = k.drag; k.drag = null; commit(v) }
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) commit(b.dataset.d ? cur() + +b.dataset.d : +b.dataset.v) })
-    el.addEventListener('wheel', e => { e.preventDefault(); commit(cur() + (e.deltaY < 0 ? 1 : -1)) }, { passive: false })
+    // the wheel only turns a knob you picked (clicked/tabbed to): scrolling the page past one must not write to the device
+    el.addEventListener('wheel', e => { if (document.activeElement !== el) return; e.preventDefault(); commit(cur() + (e.deltaY < 0 ? 1 : -1)) }, { passive: false })
     el.addEventListener('keydown', e => {
       const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]
       if (d) { e.preventDefault(); commit(cur() + d) }
@@ -726,6 +750,7 @@
     trigger: '<path d="M12 3v10M8 9l4 4 4-4"/><path d="M5 17h14M5 21h14"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     dl: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
   }
   const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`
   const iconFor = t => /key|按键/i.test(t) ? 'keys' : /dpi/i.test(t) ? 'dpi' : /macro|shortcut|宏|快捷/i.test(t) ? 'macro' : /light|灯/i.test(t) ? 'light'
@@ -773,6 +798,7 @@
   const setHtml = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html } }   // unchanged -> no DOM write (the body observer would loop)
   const layer = id => { const el = document.createElement('div'); el.id = id; return el }
   const shell = layer('aula-mod-shell'), home = layer('aula-mod-home')
+  let lastNav = []
 
   function renderHome() {
     addRoutes()
@@ -812,7 +838,8 @@
     // sidebar: every tab of the open device; on the device list the mouse set (opens the device first)
     const nav = m === 'list'
       ? TABS.map(([ic, i, l]) => ({ ic, i, l: T(l), on: false }))
-      : [...appTabs()].map((el, i) => { const l = el.textContent.trim(); return { ic: tabIcon(el), i, l, on: m === 'tab' && el.classList.contains('is-active-menu') } })
+      : appTabs().length ? (lastNav = [...appTabs()].map((el, i) => { const l = el.textContent.trim(); return { ic: tabIcon(el), i, l, on: m === 'tab' && el.classList.contains('is-active-menu') } }))
+      : lastNav.map(t => ({ ...t, on: false }))   // a page without the app's tab bar (Cloud Community): the tabs last seen
     const cur = nav.find(t => t.on)
     // mouse: Shortcut Commands is edited from Key Mapping's Shortcut Command tab, so it has no sidebar entry of its own
     const side = mouse ? nav.filter(t => t.ic !== 'macro').map(t => t.ic === 'keys' && cur?.ic === 'macro' ? { ...t, on: true } : t) : nav
@@ -837,7 +864,7 @@
       </aside>
       <header class="mh-head">
         <div>${m === 'tab'
-          ? `<h1>${esc(cur?.l || '')}</h1><p>${esc(SUB[cur?.ic] ? T(SUB[cur.ic]) : name)}</p>`
+          ? `<h1>${esc(cur?.l || document.querySelector('.cloud-page-drawer .title-box .title')?.textContent.trim() || '')}</h1><p>${esc(SUB[cur?.ic] ? T(SUB[cur.ic]) : name)}</p>`
           : `<h1>${S.name ? `${T('hello')}, ${esc(S.name)}!` : `${T('hello')}!`} <span class="mh-wave">👋</span></h1><p>${T('homeSub')}</p>`}</div>
         ${name ? `<div class="mh-pill mh-panel">${bat && !wired ? `${batBar(bat)}${T('bat')} ${bat.pct}% · ${batWhen}<i class="mh-sep"></i>` : ''}
           ${svg(wired ? 'plug' : 'wifi')}${esc(conn)}<i class="mh-dot"></i></div>` : ''}
@@ -862,12 +889,25 @@
       <section class="mh-bottom">
         <div class="mh-card mh-panel"><h3>${T('quick')}</h3><div class="mh-quick">${quick.map(t =>
           `<button data-tab="${t.i}" ${dis}><span class="mh-qi">${svg(t.ic)}</span><b>${esc(t.l)}</b><small>${esc(t.sub)}</small>${svg('chev')}</button>`).join('')}</div></div>
-        <div class="mh-card mh-panel"><h3>${T('status')}</h3>${name ? `
-          <div class="mh-smain">${wired ? `<span class="mh-usb">${svg('plug')}</span><div><b class="mh-sm">${T('usb')}</b><small>${T('noBatt')}</small></div>`
-            : `${batBar(bat || { pct: 0 }, 'mh-bigbat')}
-            <div><b>${bat ? bat.pct + '%' : '—'}</b><small>${bat ? (m === 'page' ? batWhen : '≈ ' + batWhen) : T('noBat')}</small></div>`}<em>${T('connected')}</em></div>
-          <div class="mh-sfoot">${svg(wired ? 'plug' : 'wifi')}<span>${esc(conn)}</span><span class="mh-sname">${esc(name)}</span></div>`
+        <div class="mh-card mh-panel mh-status"><h3>${T('status')}</h3>${name ? `
+          <div class="mh-sbody">
+            <div class="mh-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="45"/><circle class="v" cx="50" cy="50" r="45"/>
+              <circle class="comet" cx="50" cy="50" r="45"/><g class="cap"><circle class="halo" cx="95" cy="50" r="5"/><circle cx="95" cy="50" r="3.2"/></g></svg>
+              <div class="mh-ring-m">${wired ? '' : '<i class="rip"></i><i class="rip"></i>'}${img ? `<img src="${esc(img)}" alt="">` : svg('mouse')}</div></div>
+            <div class="mh-stxt">${wired ? `<div class="mh-num">${svg('plug')}</div>` : '<div class="mh-num"><span class="mh-cnt"></span><small>%</small></div>'}
+              <b>${esc(name)}</b><small class="mh-st"><i class="mh-live"></i><span class="mh-ok">${wired ? `${T('usb')} · ${T('noBatt')}`
+                : bat ? `${esc(conn)} · ${m === 'page' ? batWhen : '≈ ' + batWhen}` : T('noBat')}</span><span class="mh-chg">${T('charging')}</span></small></div>
+          </div>`
           : `<p class="mh-empty">${T('noDevice')}</p>`}</div></section>`)
+    // the battery value lives outside the HTML (a CSS var + flags on the layer), so an update slides the ring instead
+    // of recreating the card
+    const charging = m === 'page' && String(store()?.deviceInfo?.isCharging) === 'true'
+    const pctVar = String(bat && !wired ? bat.pct : wired ? 100 : 0)
+    if (home.style.getPropertyValue('--m-pct') !== pctVar) home.style.setProperty('--m-pct', pctVar)
+    home.toggleAttribute('data-charging', !!name && charging)
+    home.toggleAttribute('data-low', !!bat && !wired && bat.pct <= 20)
+    home.toggleAttribute('data-nobat', !!name && !bat && !wired)
+    home.toggleAttribute('data-wired', !!name && wired)
     if (m === 'list') autoOpen()
     else if (name && load(LAST_KEY, '') !== name) save(LAST_KEY, name)
   }
@@ -906,7 +946,13 @@
       return btn ? btn.click() : (location.hash = '#/setting')
     }
     if (!b.dataset.tab) return
-    if (mode() !== 'list') { appTabs()[+b.dataset.tab]?.click(); return later() }   // device already open: switch tab, instantly
+    if (mode() !== 'list') {   // device already open: switch tab, instantly
+      if (!appTabs().length) {   // no tab bar on this page: back to the device's Home first, then the tab
+        goHome()
+        for (let n = 0; n < 40 && !appTabs()[+b.dataset.tab]; n++) await new Promise(r => setTimeout(r, 100))
+      }
+      appTabs()[+b.dataset.tab]?.click(); return later()
+    }
     const card = activeCard()
     if (!card) return
     card.click()   // same as clicking the device card
@@ -934,6 +980,8 @@
     document.documentElement.style.setProperty('--m-dev-title', JSON.stringify(T('devTitle')))
     document.documentElement.style.setProperty('--m-dpi-levels', JSON.stringify(T('dpiLevels')))
     document.documentElement.style.setProperty('--m-dpi-level', JSON.stringify(T('dpiLevel')))
+    document.documentElement.style.setProperty('--m-dpi-sub', JSON.stringify(T('dpiSub')))
+    document.documentElement.style.setProperty('--m-poll-sub', JSON.stringify(T('pollSub')))
     const list = document.querySelector('.key-set-content .menu-content')
     if (list && S.enabled && search.parentElement !== list) list.prepend(search)
     search.placeholder = T('search')
@@ -958,7 +1006,7 @@
   new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(mount) })
     .observe(document.documentElement, { childList: true, subtree: true })
 
-  const set = patch => { Object.assign(S, patch); save(KEY, S); apply(); mount(); render(); refit() }
+  const set = patch => { put(patch); save(KEY, S); apply(); mount(); render(); refit() }
 
   // ---------- settings section (Shadow DOM: isolated from the app's CSS, follows the mod's colours) ----------
   const host = document.createElement('div')
@@ -980,7 +1028,7 @@
     .hero::after { content: ""; position: absolute; right: -60px; top: -90px; width: 260px; height: 260px; border-radius: 50%;
       background: radial-gradient(circle, color-mix(in srgb, var(--a) 28%, transparent), transparent 70%); pointer-events: none; }
     .logo { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--a); color: var(--on);
-      box-shadow: 0 8px 24px color-mix(in srgb, var(--a) 45%, transparent); flex-shrink: 0; }
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--a) calc(45% * var(--m-glow-k, 1)), transparent); flex-shrink: 0; }
     .logo svg { width: 24px; height: 24px; }
     .ht { flex: 1; min-width: 0; }
     .ht h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
@@ -992,7 +1040,7 @@
     .seg button { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 7px 14px; border: 0; border-radius: 999px;
       background: none; color: var(--mute); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
     .seg button:hover { color: var(--fg); }
-    .seg button.on { background: var(--a); color: var(--on); box-shadow: 0 2px 10px color-mix(in srgb, var(--a) 40%, transparent); }
+    .seg button.on { background: var(--a); color: var(--on); box-shadow: 0 2px 10px color-mix(in srgb, var(--a) calc(40% * var(--m-glow-k, 1)), transparent); }
     .seg.tiles { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: calc(var(--r) - 2px); }
     .seg.tiles button { flex-direction: column; gap: 5px; padding: 9px 4px; border-radius: calc(var(--r) - 5px); font-size: 11px; }
     .seg.tiles svg { width: 18px; height: 18px; }
@@ -1119,7 +1167,8 @@
   // ---------- theme: the mod decides dark/light; the app's Theme Mode (3D view backdrop) is clicked to match ----------
   const appThemeBtn = () => [...document.querySelectorAll('.custom-titlebar .icon-container')]
     .find(d => /#icon-electron(Light|Dark)Theme$/.test(d.querySelector('use')?.getAttribute('xlink:href') || d.querySelector('use')?.getAttribute('href') || ''))
-  const appMode = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+  // 'custom' = the app's Background Skin is on: it fits either theme, and clicking the switch would remove it
+  const appMode = () => { const t = document.documentElement.dataset.theme; return t === 'custom' ? curMode() : t === 'light' ? 'light' : 'dark' }
   let syncing = false, waitApp = 0
   // the title-bar Theme Switch toggles light/dark: one click when the app's mode differs from the mod's.
   // The app flips data-theme a moment later, so no second click until it has (or 1.5 s passed): two would cancel out.
