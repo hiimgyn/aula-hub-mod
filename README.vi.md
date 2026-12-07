@@ -7,17 +7,19 @@ Giao diện mới cho **Aula Hub** (phần mềm của chuột/bàn phím AULA):
 > [!IMPORTANT]
 > - **Không chính thức**, không liên kết với AULA.
 > - **Chỉ thay đổi giao diện**: không đụng tới driver, firmware hay cách app giao tiếp với thiết bị. Mọi cài đặt thiết bị vẫn do chính Aula Hub thực hiện.
-> - Làm và kiểm tra trên **Aula Hub 1.1.22**. Bản Aula Hub mới hơn **có thể không được hỗ trợ**: nếu app cập nhật làm giao diện lỗi, hãy gỡ mod hoặc cài lại Aula Hub.
+> - Làm và kiểm tra trên **Aula Hub 1.1.22** và **2.9.5**. Các bản Aula Hub khác **có thể không được hỗ trợ**: nếu app cập nhật làm giao diện lỗi, hãy gỡ mod hoặc cài lại Aula Hub.
 > - Dùng cho **mục đích cá nhân**, phi thương mại. Xem [LICENSE](LICENSE).
 
 ## So sánh giao diện
 
-| Gốc (Aula Hub 1.1.22) | Có mod |
+| Gốc (Aula Hub 2.9.5) | Có mod |
 |---|---|
 | ![Chọn thiết bị — gốc](docs/screenshots/stock-checkDevice.png) | ![Trang chủ — mod](docs/screenshots/mod-mouse-modHome.png) |
 | **Chọn thiết bị**: chỉ có thẻ thiết bị | **Trang chủ**: thiết bị, thiết bị khác, truy cập nhanh, trạng thái kết nối/pin |
 | ![Key Mapping — gốc](docs/screenshots/stock-mouse-keySet.png) | ![Key Mapping — mod](docs/screenshots/mod-mouse-keySet.png) |
 | **Gán phím**: danh sách dài một cột | **Gán phím**: đường nối tới từng nút trên mô hình 3D, ô tìm lệnh, lưới lệnh |
+| ![DPI — gốc](docs/screenshots/stock-mouse-dpiSet.png) | ![DPI — mod](docs/screenshots/mod-mouse-dpiSet.png) |
+| **DPI**: mỗi mức một thanh trượt mảnh, polling rate dạng menu | **DPI**: mỗi mức một cột equalizer, núm xoay polling rate, dòng cảm giác thực tế |
 | ![Parameter — gốc](docs/screenshots/stock-mouse-metaSet.png) | ![Parameter — mod](docs/screenshots/mod-mouse-metaSet.png) |
 | **Thông số**: các dải nút bấm | **Thông số**: núm xoay, xoay cảm biến bằng ảnh chuột, LOD và hiệu ứng đèn trực quan |
 | ![Shortcut — gốc](docs/screenshots/stock-mouse-macroSet.png) | ![Shortcut — mod](docs/screenshots/mod-mouse-macroSet.png) |
@@ -33,13 +35,15 @@ Giao diện mới cho **Aula Hub** (phần mềm của chuột/bàn phím AULA):
 
 ## Tính năng
 
-- **Khung app mới**: thanh bên với thiết bị, các trang và hồ sơ onboard; tiêu đề trang; trang chủ có truy cập nhanh và trạng thái thiết bị.
+- **Khung app mới**: thanh bên với thiết bị, các trang và hồ sơ onboard; tiêu đề trang; trang chủ có truy cập nhanh và vòng trạng thái thiết bị (pin, đang sạc, kết nối).
 - **Chủ đề Tối / Sáng / Theo Windows**: mỗi chủ đề có bộ màu và hình nền riêng, tùy chỉnh toàn bộ. Nút mặt trời/mặt trăng trên thanh tiêu đề đổi chủ đề, có hiệu ứng chuyển dạng vòng tròn.
 - **Preset màu** (Midnight Blue, Neon Violet, Toxic Green, Crimson, Amber, Cyan, Sakura, Mono), mỗi preset có cả bản sáng và tối; lưu preset của riêng bạn.
 - **Hình nền**: skin của app, màu trơn, dải màu, hoặc ảnh / GIF / video của bạn (chỉnh độ tối, mờ, bão hòa).
 - **Phông chữ tiếng Việt đi kèm**: Be Vietnam Pro, Inter, Nunito, Montserrat, không cần mạng.
-- **Bo góc, cỡ chữ tối thiểu, độ trong và độ mờ của khung**.
-- **Trang thiết bị dễ dùng hơn**: gán phím với mô hình 3D, DPI, SSHS, núm xoay cho thông số, thẻ macro có phím xem trước; hỗ trợ bàn phím (VD: AG75 Ultra).
+- **Bo góc, cỡ chữ tối thiểu, độ trong, độ mờ của khung và hiệu ứng phát sáng** (phát sáng và hình nền lưu riêng cho từng chủ đề).
+- **Trang thiết bị dễ dùng hơn**: gán phím với mô hình 3D, SSHS, núm xoay cho thông số, thẻ macro có phím xem trước; hỗ trợ bàn phím (VD: AG75 Ultra).
+- **Trang DPI**: mỗi mức DPI là một cột kiểu equalizer (kéo để chỉnh, bấm để chọn, hai mức bằng nhau không còn đè lên nhau), núm xoay polling rate, và dòng "1 inch ≈ X% màn hình".
+- **Các trang mới của Aula Hub 2.9.5** cũng được làm lại: Control Hub, Auto Switch, Cloud Community, Plugin market và các tab Cài đặt mới.
 - **Sao lưu**: xuất/nhập file `.json`, copy mã cấu hình.
 - Tự theo **ngôn ngữ của app** (Tiếng Việt / English).
 - Style được nạp trong `<head>` nên app không bị nháy giao diện gốc khi mở.
