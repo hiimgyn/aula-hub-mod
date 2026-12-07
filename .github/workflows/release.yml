@@ -1,0 +1,21 @@
+# Push a tag like v1.2.3 -> builds AulaHubMod-Setup.exe stamped with that version and publishes it as a GitHub Release.
+# Installed mods see the new release (they check GitHub at most every 12 h) and show an update notice.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1 -Version $env:GITHUB_REF_NAME
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/AulaHubMod-Setup.exe --title "AULA Hub Mod $env:GITHUB_REF_NAME" --generate-notes

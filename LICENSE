@@ -1,0 +1,84 @@
+AULA Hub Mod — Giấy phép sử dụng cá nhân / Personal Use License
+Copyright (c) 2026 hiimgyn
+
+================================================================================
+TIẾNG VIỆT
+================================================================================
+
+1. Phạm vi sử dụng
+   Bạn được dùng, sao chép và chỉnh sửa AULA Hub Mod ("Mod") cho MỤC ĐÍCH CÁ NHÂN,
+   PHI THƯƠNG MẠI. Không được bán, cho thuê, đóng gói kèm sản phẩm thương mại hoặc
+   dùng Mod để thu lợi dưới bất kỳ hình thức nào khi chưa có sự đồng ý bằng văn bản
+   của tác giả. Khi chia sẻ lại (miễn phí), phải giữ nguyên giấy phép này.
+
+2. Chỉ thay đổi giao diện
+   Mod chỉ thay đổi phần hiển thị của ứng dụng Aula Hub (CSS, bố cục, màu sắc, hình
+   nền, phông chữ). Mod KHÔNG can thiệp vào chức năng của ứng dụng: không thay đổi
+   driver, firmware, cách ứng dụng giao tiếp với thiết bị, hay dữ liệu cấu hình
+   thiết bị. Mọi cài đặt thiết bị vẫn do chính ứng dụng Aula Hub thực hiện.
+
+3. Không liên kết với AULA
+   Đây là dự án không chính thức, không liên kết, không được AULA hay nhà phát triển
+   Aula Hub xác nhận hoặc hỗ trợ. "AULA", "Aula Hub" và các logo, hình ảnh sản phẩm
+   liên quan thuộc về chủ sở hữu tương ứng. Mod không chứa và không phân phối lại
+   ứng dụng Aula Hub.
+
+4. Khả năng tương thích
+   Mod được làm và kiểm tra trên Aula Hub 1.1.22. Các phiên bản Aula Hub mới hơn có
+   thể thay đổi cấu trúc giao diện, khiến Mod hiển thị sai hoặc không hoạt động.
+   Tác giả KHÔNG cam kết hỗ trợ các phiên bản mới hơn nếu ứng dụng được cập nhật.
+   Khi gặp lỗi, hãy gỡ Mod bằng trình cài đặt (nút "Gỡ mod") hoặc cài lại Aula Hub.
+
+5. Không bảo hành
+   Mod được cung cấp "NGUYÊN TRẠNG", không kèm bất kỳ bảo đảm nào, rõ ràng hay ngụ ý.
+   Tác giả không chịu trách nhiệm cho bất kỳ thiệt hại, mất dữ liệu hay sự cố nào
+   phát sinh từ việc sử dụng Mod. Bạn tự chịu rủi ro khi cài đặt và sử dụng.
+
+================================================================================
+ENGLISH
+================================================================================
+
+1. Permitted use
+   You may use, copy and modify AULA Hub Mod (the "Mod") for PERSONAL,
+   NON-COMMERCIAL purposes only. You may not sell, rent, bundle with a commercial
+   product, or otherwise profit from the Mod without the author's written
+   permission. Free redistribution must keep this license intact.
+
+2. Visual changes only
+   The Mod only changes how the Aula Hub application looks (CSS, layout, colours,
+   backgrounds, fonts). It does NOT change the application's functionality: no
+   changes to drivers, firmware, the way the application talks to devices, or
+   device configuration data. Every device setting is still performed by the
+   Aula Hub application itself.
+
+3. No affiliation
+   This is an unofficial project, not affiliated with, endorsed or supported by
+   AULA or the developers of Aula Hub. "AULA", "Aula Hub" and related logos and
+   product images belong to their respective owners. The Mod does not contain or
+   redistribute the Aula Hub application.
+
+4. Compatibility
+   The Mod was built and tested against Aula Hub 1.1.22. Newer Aula Hub releases
+   may change their interface and cause the Mod to display incorrectly or stop
+   working. The author does NOT commit to supporting newer versions if the
+   application is updated. If something breaks, remove the Mod with the installer
+   ("Gỡ mod" button) or reinstall Aula Hub.
+
+5. No warranty
+   THE MOD IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+   IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, DATA LOSS OR
+   OTHER LIABILITY ARISING FROM THE USE OF THE MOD. You install and use it at
+   your own risk.
+
+================================================================================
+THIRD-PARTY / BÊN THỨ BA
+================================================================================
+
+Bundled fonts (src/fonts) are licensed separately under the SIL Open Font
+License 1.1 — see src/fonts/licenses/:
+  - Be Vietnam Pro — Copyright 2021 The Be Vietnam Pro Project Authors
+  - Inter          — Copyright 2016 The Inter Project Authors
+  - Montserrat     — Copyright 2011 The Montserrat Project Authors
+  - Nunito         — Copyright 2014 The Nunito Project Authors
+Font files were obtained via Fontsource (https://fontsource.org).
+The personal-use terms above do not apply to these fonts.

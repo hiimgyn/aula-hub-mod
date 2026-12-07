@@ -1,0 +1,1009 @@
+/* AULA Hub Mod — visual layer only. Everything is scoped to html[data-mod]; the JS
+   removes that attribute when the mod is switched off, which restores the stock look. */
+
+/* ---------- bundled fonts with Vietnamese (SIL Open Font License; files from Fontsource). Each subset loads only when used ---------- */
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 400; src: url(./aula-mod-font-be-vietnam-pro-vietnamese-400-normal.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 400; src: url(./aula-mod-font-be-vietnam-pro-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 400; src: url(./aula-mod-font-be-vietnam-pro-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 500; src: url(./aula-mod-font-be-vietnam-pro-vietnamese-500-normal.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 500; src: url(./aula-mod-font-be-vietnam-pro-latin-ext-500-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 500; src: url(./aula-mod-font-be-vietnam-pro-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 600; src: url(./aula-mod-font-be-vietnam-pro-vietnamese-600-normal.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 600; src: url(./aula-mod-font-be-vietnam-pro-latin-ext-600-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 600; src: url(./aula-mod-font-be-vietnam-pro-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 700; src: url(./aula-mod-font-be-vietnam-pro-vietnamese-700-normal.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 700; src: url(./aula-mod-font-be-vietnam-pro-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 700; src: url(./aula-mod-font-be-vietnam-pro-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 800; src: url(./aula-mod-font-be-vietnam-pro-vietnamese-800-normal.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 800; src: url(./aula-mod-font-be-vietnam-pro-latin-ext-800-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-display: swap; font-weight: 800; src: url(./aula-mod-font-be-vietnam-pro-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./aula-mod-font-inter-vietnamese-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./aula-mod-font-inter-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./aula-mod-font-inter-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Nunito Variable'; font-style: normal; font-display: swap; font-weight: 200 1000; src: url(./aula-mod-font-nunito-vietnamese-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Nunito Variable'; font-style: normal; font-display: swap; font-weight: 200 1000; src: url(./aula-mod-font-nunito-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Nunito Variable'; font-style: normal; font-display: swap; font-weight: 200 1000; src: url(./aula-mod-font-nunito-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Montserrat Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./aula-mod-font-montserrat-vietnamese-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Montserrat Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./aula-mod-font-montserrat-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Montserrat Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./aula-mod-font-montserrat-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+
+/* ---------- palette: the mod owns it in every app theme (light/dark/custom) ---------- */
+html[data-mod] {
+  --m-tint: color-mix(in srgb, var(--m-text) 6%, transparent);
+  --m-border: color-mix(in srgb, var(--m-text) 12%, transparent);
+  --m-surface-2: color-mix(in srgb, var(--m-text) 5%, transparent);
+  --el-color-primary: var(--m-accent) !important;
+  --theme-color: var(--m-accent) !important;
+  --color: var(--m-on-accent) !important;
+  --active-blue: var(--m-accent) !important;
+  --bg: var(--m-surface) !important;
+  --hover-bg: var(--m-tint) !important;
+  --active-color: var(--m-text) !important;
+  --active-bg: var(--m-text) !important;
+  --switch-color: var(--m-on-accent) !important;
+  --inactive-switch-color: color-mix(in srgb, var(--m-text) 62%, transparent) !important;
+  --auto-bg: color-mix(in srgb, var(--m-text) 14%, transparent) !important;
+  --tag-color: color-mix(in srgb, var(--m-text) 16%, transparent) !important;
+  --tag-bg: var(--m-surface) !important;
+  --background: var(--m-bg-color) !important;
+  --check-device: var(--m-tint) !important;
+  --together-bg: var(--m-surface-solid) !important;
+  --dialog-header: var(--m-surface-solid) !important;
+  --config-bg: var(--m-surface-solid) !important;
+  --cloud-menu-bg: var(--m-surface-solid) !important;
+  --cloud-content-bg: var(--m-surface-solid) !important;
+  --high-browser-key: color-mix(in srgb, var(--m-text) 25%, var(--m-surface-solid)) !important;
+  --scrollbar-thumb: color-mix(in srgb, var(--m-accent) 55%, transparent) !important;
+  --sensor-bg: linear-gradient(270deg, var(--m-surface-solid) 0%, transparent 50%, var(--m-surface-solid) 100%) !important;
+}
+html[data-mod] body { color: var(--m-text); }
+/* ---------- base ---------- */
+html[data-mod] { font-size: clamp(var(--m-scale), min(100vw * 16 / 1920, 100vh * 16 / 1080), 16px) !important; }
+/* the chosen font everywhere: the app gives headings, bold text and some blocks their own family, so every element inherits */
+html[data-mod] body :where(*:not(svg, svg *)) { font-family: inherit !important; }
+html[data-mod] :is(body, #app, .common-text, button, input, textarea, select) {
+  font-family: var(--m-font) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- background ---------- */
+#aula-mod-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: var(--m-bg-color); }
+#aula-mod-bg > * { width: 100%; height: 100%; object-fit: var(--m-bg-fit); display: block; filter: var(--m-bg-filter); transform: scale(1.03); }
+html[data-mod][data-mod-bg=app] #app-container { filter: var(--m-bg-filter); transform: scale(1.03); }
+html[data-mod]:not([data-mod-bg=app]) #app-container { display: none !important; }
+html[data-mod]:not([data-mod-bg=app]) #app { background: transparent !important; position: relative; z-index: 1; }
+html[data-mod]:not([data-mod-bg=app]) :is(.full-container, .layout) { background-color: transparent !important; }
+html[data-mod]:not([data-mod-bg=app]) body { background: var(--m-bg-color) !important; }
+
+/* ---------- shell: Home-style sidebar + header on every device screen ----------
+   Geometry is fixed by CSS; JS only measures the title bar (--m-top) and the sidebar nav (--m-aside-top).
+   The app's tool bar stays in the DOM (the sidebar clicks its tabs, the battery is read from it) but is not shown. */
+html[data-mod] {   /* shell geometry, also used by the Settings page (no shell there) */
+  --m-sw: 232px; --m-gap: 16px; --m-hh: 60px;
+  --m-cl: calc(var(--m-gap) * 2 + var(--m-sw));                 /* content left */
+  --m-ct: calc(var(--m-top, 68px) + var(--m-hh) + 8px);          /* content top */
+}
+html[data-mod-shell] .layout .tool-bar {
+  position: fixed !important; left: 0; top: 0; width: 1px !important; height: 1px !important; min-height: 0 !important;
+  overflow: hidden !important; visibility: hidden; pointer-events: none;
+}
+html[data-mod-shell] .layout .bottom-layout { position: fixed !important; left: var(--m-cl); top: var(--m-ct); right: var(--m-gap); bottom: var(--m-gap); }
+/* sidebar panel: drawn inside the app's layout, under its profile column (which is moved into the sidebar) */
+html[data-mod-shell] .layout::before, html[data-mod-shell=list] #aula-mod-shell .mh-side {
+  background: var(--m-surface); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) * 1.5); backdrop-filter: blur(var(--m-blur));
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+html[data-mod-shell] .layout::before { content: ""; position: fixed; left: var(--m-gap); top: var(--m-top, 68px); bottom: var(--m-gap); width: var(--m-sw); box-sizing: border-box; }
+
+#aula-mod-shell, #aula-mod-home { position: fixed; z-index: 6; pointer-events: none; color: var(--m-text); font-family: var(--m-font); font-size: 14px; -webkit-font-smoothing: antialiased; }
+#aula-mod-shell { inset: var(--m-top, 68px) var(--m-gap) var(--m-gap) var(--m-gap); }
+html:not([data-mod-shell]) #aula-mod-shell, html:not([data-mod-home]) #aula-mod-home { display: none; }
+:is(#aula-mod-shell, #aula-mod-home) :is(button, .mh-pill, .mh-panel) { pointer-events: auto; }
+:is(#aula-mod-shell, #aula-mod-home) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+:is(#aula-mod-shell, #aula-mod-home) button:disabled { opacity: .4; cursor: default; }
+:is(#aula-mod-shell, #aula-mod-home) svg { width: 20px; height: 20px; flex-shrink: 0; }
+:is(#aula-mod-shell, #aula-mod-home) :is(small, p) { color: color-mix(in srgb, var(--m-text) 62%, transparent); }
+:is(#aula-mod-shell, #aula-mod-home) .mh-panel { background: var(--m-surface); border: 1px solid var(--m-border); backdrop-filter: blur(var(--m-blur));
+  border-radius: calc(var(--m-radius) * 1.5); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+/* keep the shell hidden while the app plays its connect intro */
+#app:has(.svg-animate:not([style*="display: none"])) ~ :is(#aula-mod-shell, #aula-mod-home) { visibility: hidden; }
+
+/* sidebar */
+#aula-mod-shell .mh-side { position: absolute; left: 0; top: 0; bottom: 0; width: var(--m-sw); box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; }
+#aula-mod-shell .mh-devcard { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--m-radius); text-align: left; min-width: 0;
+  background: var(--m-tint); transition: background .15s; }
+#aula-mod-shell .mh-devcard:hover:not(:disabled) { background: color-mix(in srgb, var(--m-accent) 12%, transparent); }
+#aula-mod-shell .mh-devcard:disabled { opacity: 1; }
+#aula-mod-shell .mh-thumb { width: 44px; height: 44px; border-radius: calc(var(--m-radius) - 2px); flex-shrink: 0; display: grid; place-items: center;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m-accent) 30%, transparent), transparent); color: var(--m-accent); }
+#aula-mod-shell .mh-thumb img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+#aula-mod-shell .mh-dinfo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#aula-mod-shell .mh-dinfo b { font-size: 14px; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+#aula-mod-shell .mh-dinfo small { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+#aula-mod-shell .mh-dinfo small svg { width: 14px; height: 14px; color: var(--m-accent); }
+#aula-mod-shell nav { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--m-border); }
+#aula-mod-shell nav button, #aula-mod-shell .mh-settings { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: var(--m-radius);
+  text-align: left; white-space: nowrap; color: color-mix(in srgb, var(--m-text) 75%, transparent); transition: background .15s, color .15s; }
+#aula-mod-shell nav button span { overflow: hidden; text-overflow: ellipsis; }
+#aula-mod-shell nav button:hover:not(:disabled), #aula-mod-shell .mh-settings:hover { background: var(--m-tint); color: var(--m-text); }
+#aula-mod-shell nav button.on { background: color-mix(in srgb, var(--m-accent) 15%, transparent); color: var(--m-accent); font-weight: 600; }
+#aula-mod-shell .mh-settings { margin-top: auto; flex-shrink: 0; }
+/* new mod release: accent pill above the slogan/Settings (opens the release page in the browser) */
+#aula-mod-shell .mh-update { margin: auto 0 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: var(--m-radius);
+  font-weight: 600; white-space: nowrap; color: var(--m-accent); background: color-mix(in srgb, var(--m-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m-accent) 35%, transparent); transition: background .15s; }
+#aula-mod-shell .mh-update:hover { background: color-mix(in srgb, var(--m-accent) 24%, transparent); }
+#aula-mod-shell .mh-update svg { width: 18px; height: 18px; }
+#aula-mod-shell .mh-update ~ :is(.mh-slogan, .mh-settings) { margin-top: 0; }
+#aula-mod-shell .mh-slogan { margin-top: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+#aula-mod-shell .mh-slogan + .mh-settings { margin-top: 0; border-top: 1px solid var(--m-border); border-radius: 0 0 var(--m-radius) var(--m-radius); padding-top: 4px; height: 48px; }
+#aula-mod-shell .mh-slogan b { font-size: 20px; font-weight: 800; letter-spacing: .2em; }
+#aula-mod-shell .mh-slogan span { font-size: 13px; line-height: 1.45; color: color-mix(in srgb, var(--m-text) 62%, transparent); }
+#aula-mod-shell .mh-slogan i { width: 28px; height: 2px; border-radius: 2px; background: var(--m-accent); margin-top: 6px; }
+
+/* the app's profile column, placed between the navigation and Settings */
+html[data-mod-shell] .aside-bar-container {
+  position: fixed !important; left: calc(var(--m-gap) + 12px); top: var(--m-aside-top, 480px) !important; margin: 0 !important; width: calc(var(--m-sw) - 24px) !important;
+  max-height: calc(100vh - var(--m-aside-top, 480px) - var(--m-gap) - 64px); overflow-y: auto; overflow-x: hidden;
+  padding-top: 12px; border-top: 1px solid var(--m-border); gap: 6px !important; box-sizing: border-box;
+}
+html[data-mod-shell] .aside-bar-container .config-tab { padding: 0 12px; color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+html[data-mod-shell] .aside-bar-container .profile-list { background: none !important; border: 0 !important; padding: 0 !important; backdrop-filter: none !important; }
+html[data-mod-shell] .aside-bar-container :is(.radio-item, .radio-item-inner) { height: 2.5rem !important; white-space: nowrap; }
+html[data-mod-shell] .aside-bar-container .cloud-btn { background: var(--m-tint) !important; border: 0 !important; flex-shrink: 0; border-radius: var(--m-radius) !important; }
+/* profiles look like the nav items: tinted row + accent text when selected */
+html[data-mod-shell] .aside-bar-container .active-radio-block { background: color-mix(in srgb, var(--m-accent) 15%, transparent) !important; border-radius: var(--m-radius) !important; box-shadow: none !important; }
+html[data-mod-shell] .aside-bar-container .aula-radio .radio-item .radio-item-inner { background: none !important; box-shadow: none !important; border-radius: var(--m-radius) !important;
+  padding: 0 12px !important; font-size: 13px !important; color: color-mix(in srgb, var(--m-text) 75%, transparent) !important; }
+html[data-mod-shell] .aside-bar-container .aula-radio .radio-item:not(.is-select-radio) .radio-item-inner:hover { background: var(--m-tint) !important; }
+html[data-mod-shell] .aside-bar-container .aula-radio .is-select-radio .radio-item-inner { color: var(--m-accent) !important; font-weight: 600; }
+html[data-mod-shell] .aside-bar-container .aula-radio .is-select-radio .active-circle { background: var(--m-accent) !important; }
+
+/* header: page title (or greeting on Home) + device status pill */
+#aula-mod-shell .mh-head { position: absolute; left: calc(var(--m-sw) + var(--m-gap)); right: 0; top: 0; height: var(--m-hh);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 4px; }
+#aula-mod-shell .mh-head > div:first-child { min-width: 0; }
+#aula-mod-shell h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#aula-mod-shell .mh-head p { margin: 3px 0 0; font-size: 13px; }
+#aula-mod-shell .mh-pill { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+#aula-mod-shell .mh-pill svg { width: 18px; height: 18px; color: var(--m-accent); }
+#aula-mod-shell .mh-sep { width: 1px; height: 18px; background: var(--m-border); margin: 0 4px; }
+#aula-mod-shell .mh-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px color-mix(in srgb, #22c55e 25%, transparent); }
+#aula-mod-shell .mh-bat { position: relative; width: 20px; height: 11px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 3px; padding: 1px; flex-shrink: 0;
+  background: linear-gradient(to right, #22c55e var(--lvl), transparent var(--lvl)) content-box; margin-right: 2px; }
+#aula-mod-shell .mh-bat.low { background: linear-gradient(to right, #ef4444 var(--lvl), transparent var(--lvl)) content-box; }
+#aula-mod-shell .mh-bat::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
+
+/* content: same left edge and full width on every page */
+html[data-mod-shell] .bottom-layout .full-container { justify-content: flex-start !important; padding-top: 0 !important; width: 100% !important; min-width: 0 !important; }
+html[data-mod-shell] .bottom-layout .full-container > :not(.aside-bar-container) {
+  width: 100% !important; max-width: none !important; min-width: 0 !important; margin-left: 0 !important; margin-right: 0 !important; padding-top: 0 !important; flex: 1 1 auto;
+}
+html[data-mod-shell] .hits-setting-container { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important; gap: 16px !important; }
+html[data-mod-shell] .meta-container { max-width: none !important; }
+/* ---------- panels ---------- */
+html[data-mod] :is(.menu-header, .menu-content, .top-tab-inner,
+  .preset-header, .preset-content, .dpi-info-header, .dpi-info-template > .flex-1,
+  .check-header, .setting-box, .macro-list, .meta-item, .status-container, .lod-container,
+  .debounce-container, .sleep-container, .sensor-container, .device-light-set, .version-item) {
+  border: 1px solid var(--m-border) !important;
+  border-radius: var(--m-radius) !important;
+  backdrop-filter: blur(var(--m-blur)) !important;
+}
+html[data-mod] .dpi-item { background: var(--m-surface-2) !important; border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) - 2px) !important; }
+html[data-mod] .dpi-item.active-dpi { border-color: var(--m-accent) !important; box-shadow: 0 0 0 1px var(--m-accent) inset; }
+
+/* ---------- controls ---------- */
+html[data-mod] .aula-switch { --inactive-theme-color: color-mix(in srgb, var(--m-text) 22%, transparent); --switch-color: var(--m-text); background: var(--m-tint); border-radius: 999px; }
+html[data-mod] .aula-switch .aula-active-switch { border-radius: 999px !important; }
+html[data-mod] .aula-segment { background: var(--m-surface-2); border-radius: calc(var(--m-radius) - 2px); }
+html[data-mod] .aula-segment .active-seg { --seg-item-radius: calc(var(--m-radius) - 4px) !important; box-shadow: var(--m-glow); }
+html[data-mod] .aula-segment .aula-segment-item { border-radius: calc(var(--m-radius) - 4px) !important; }
+html[data-mod] .aula-radio .radio-item .radio-item-inner { border-radius: calc(var(--m-radius) - 4px) !important; }
+html[data-mod] .aula-radio .is-select-radio .radio-item-inner { box-shadow: var(--m-glow); }
+html[data-mod] .slider-container .slider-outer { border-radius: calc(var(--m-radius) - 4px) !important; background: var(--m-tint) !important; }
+html[data-mod] .slider-container .slider-outer .slider-inner { border-radius: calc(var(--m-radius) - 6px) !important; }
+html[data-mod] .slider-container .slider-outer .slider-thumb { border-radius: 999px !important; border-color: #fff !important; background: #fff !important; width: .5rem !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+html[data-mod] .common-btn { border-radius: calc(var(--m-radius) - 4px) !important; border: 1px solid var(--m-border); }
+html[data-mod] .common-btn:not(.aula-disabled):hover { background: var(--m-accent) !important; border-color: var(--m-accent) !important; color: var(--m-on-accent) !important; }
+html[data-mod] .el-input__wrapper { border-radius: calc(var(--m-radius) - 4px) !important; box-shadow: 0 0 0 1px var(--m-border) inset !important; }
+html[data-mod] .el-input__wrapper.is-focus { box-shadow: 0 0 0 1px var(--m-accent) inset !important; }
+html[data-mod] .custom-titlebar .icon-container { border-radius: 10px; }
+/* 3D view: its renderer clears with a translucent #131313 (light theme #f1f1f1), so it gets that solid colour behind it,
+   as a panel of its own instead of painting the whole page */
+html[data-mod] .ModelCanvas { background: #131313 !important; border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) * 1.5); overflow: hidden; box-sizing: border-box; }
+html[data-mod][data-theme=light] .ModelCanvas { background: #f1f1f1 !important; }
+/* Key Mapping: list 54% | button strip + 3D view in the rest (the app sizes the view as 100% - 50rem, off the column) */
+html[data-mod-shell] .key-set-content:not([data-mod-kb]):not([data-mod-float]) .left-menu { flex: 0 0 54% !important; max-width: 54% !important; }
+html[data-mod-shell] .key-set-content:not([data-mod-kb]):not([data-mod-float]) .top-tab { flex: 1 1 0 !important; width: auto !important; min-width: 0; margin-left: 16px; justify-content: flex-start !important; }
+/* the app's camera leaves the model small (and its zoom is off): render the view into a box --z times the panel,
+   clipped back to the panel, so the model is --z times bigger and stays sharp. Percent insets are of the box itself. */
+html[data-mod-shell] .key-set-content:not([data-mod-kb]):not([data-mod-float]):has(.is-show) .ModelCanvas {
+  --z: 1.5; --w: calc(46% - 16px); --h: calc(100% - 124px);
+  width: calc(var(--w) * var(--z)) !important; height: calc(var(--h) * var(--z)) !important; max-width: none !important;
+  right: calc(var(--w) * (1 - var(--z)) / 2) !important; bottom: calc(var(--h) * (1 - var(--z)) / 2) !important; left: auto !important;
+  border-color: transparent; clip-path: inset(calc((var(--z) - 1) / (2 * var(--z)) * 100%) round calc(var(--m-radius) * 1.5));
+}
+html[data-mod-shell] .macro-list { padding: 0 16px 12px !important; }
+html[data-mod-shell] .macro-list .macro-header { padding: 14px 0 6px; font-size: 16px; }
+
+/* ---------- scrollbars: thin, accent ---------- */
+html[data-mod] ::-webkit-scrollbar { width: 6px; height: 6px; }
+html[data-mod] ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
+html[data-mod] ::-webkit-scrollbar-thumb:hover { background: var(--m-accent); }
+html[data-mod] ::-webkit-scrollbar-track, html[data-mod] ::-webkit-scrollbar-corner { background: transparent; }
+
+/* Settings -> Theme Skin: the app's Theme Color does nothing while the mod owns the palette */
+html[data-mod] [data-mod-overridden], html[data-mod] [data-mod-hide] { display: none !important; }
+
+/* ---------- title bar: instant tooltips + group the window buttons ---------- */
+html[data-mod] .window-controls [data-mod-tip] { position: relative; }
+html[data-mod] .window-controls [data-mod-tip]:hover::after {
+  content: attr(data-mod-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 9999; pointer-events: none;
+  white-space: nowrap; font-size: 12px; padding: 5px 10px; border-radius: 6px;
+  color: var(--m-text); background: var(--m-surface-solid); border: 1px solid var(--m-border); box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+html[data-mod] .window-controls > :nth-last-child(3) { margin-left: 9px; }
+html[data-mod] .window-controls > :nth-last-child(3)::before {
+  content: ""; position: absolute; left: -9px; top: 10px; bottom: 10px; width: 1px; background: var(--m-border);
+}
+
+/* ---------- device select: title, glass card, stats footer ----------
+   card is the app's 329x429 box (the app centres/scrolls cards by that size, so it is scaled, never resized):
+   name + connection top-left, mouse in the middle on a soft accent glow, footer = battery pill + open button */
+html[data-mod] .check-device-content { position: relative; }
+html[data-mod] .check-device-content::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--m-accent) 16%, transparent), transparent);
+}
+html[data-mod] .check-device-content::after {
+  content: var(--m-dev-title, "Choose a device"); position: absolute; left: 0; right: 0; top: calc(50% - 318px); pointer-events: none;
+  text-align: center; font-size: 22px; font-weight: 600; letter-spacing: .01em; color: var(--m-text); text-shadow: 0 2px 12px rgba(0,0,0,.5);
+}
+html[data-mod] .check-device-content > * { position: relative; }
+
+html[data-mod] .check-device-parent {
+  scale: 1.12; justify-content: flex-start !important; padding-top: 24px; box-sizing: border-box;
+  background: none !important; border-radius: 28px; transition: translate .25s ease, box-shadow .25s ease;
+}
+html[data-mod] .check-device-item {
+  inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: inherit !important;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--m-text) 8%, var(--m-surface)), var(--m-surface) 55%) !important;
+  border: 1px solid var(--m-border); backdrop-filter: blur(calc(var(--m-blur) + 8px)) saturate(1.2);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 color-mix(in srgb, var(--m-text) 10%, transparent);
+}
+/* glow behind the mouse */
+html[data-mod] .check-device-item::before {
+  content: ""; position: absolute; left: 50%; top: 47%; width: 230px; height: 230px; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m-accent) 40%, transparent), transparent); opacity: .55; transition: opacity .25s;
+}
+/* footer divider */
+html[data-mod] .check-device-item::after {
+  content: ""; position: absolute; left: 20px; right: 20px; bottom: 64px; height: 1px; background: var(--m-border);
+}
+html[data-mod] .check-device-parent:hover { translate: 0 -6px; box-shadow: 0 0 0 1px var(--m-accent), 0 22px 60px color-mix(in srgb, var(--m-accent) 30%, transparent); }
+html[data-mod] .check-device-parent:hover .check-device-item::before { opacity: .9; }
+
+html[data-mod] .check-device-parent .product-name {
+  pointer-events: none; align-self: flex-start; margin: 0 0 0 22px !important; font-size: 19px; line-height: 26px; text-align: left; color: var(--m-text);
+}
+html[data-mod] .check-device-parent .wireless-status {
+  pointer-events: none; top: 52px !important; left: 22px !important; right: auto !important; bottom: auto !important; transform: none !important;
+  gap: 6px; font-size: 12px; color: color-mix(in srgb, var(--m-text) 60%, transparent); background: none; padding: 0;
+}
+html[data-mod] .check-device-parent .wireless-status svg { width: 13px; height: 13px; }
+html[data-mod] .check-device-parent img {
+  pointer-events: none; width: 280px !important; max-width: none !important; margin-top: 18px;
+  filter: drop-shadow(0 18px 22px rgba(0,0,0,.5)); transition: scale .3s ease, translate .3s ease;
+}
+html[data-mod] .check-device-parent:hover img { scale: 1.05; translate: 0 -4px; }
+
+/* footer: battery pill (fill = last known level) + open button */
+html[data-mod] .check-device-parent[data-mod-bat]::before {
+  content: attr(data-mod-bat); position: absolute; left: 20px; bottom: 18px; z-index: 1; pointer-events: none;
+  height: 28px; line-height: 26px; padding: 0 12px; border-radius: 999px; box-sizing: border-box; white-space: nowrap;
+  font-size: 12px; font-weight: 600; color: var(--m-text); border: 1px solid var(--m-border);
+  background: linear-gradient(to right, color-mix(in srgb, #22c55e 38%, transparent) var(--m-bat, 0%), var(--m-tint) var(--m-bat, 0%));
+}
+html[data-mod] .check-device-parent[data-mod-bat-low]::before {
+  background: linear-gradient(to right, color-mix(in srgb, #ef4444 45%, transparent) var(--m-bat, 0%), var(--m-tint) var(--m-bat, 0%));
+}
+html[data-mod] .check-device-parent::after {
+  content: var(--m-cta, "Customize  →"); position: absolute; right: 20px; bottom: 18px; pointer-events: none; white-space: pre;
+  height: 28px; line-height: 28px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: color-mix(in srgb, var(--m-accent) 18%, transparent); color: var(--m-accent); transition: background .2s, color .2s;
+}
+html[data-mod] .check-device-parent:hover::after { background: var(--m-accent); color: var(--m-on-accent); }
+
+/* ---------- Key Mapping: binding strip as wrapping cards, command search ---------- */
+html[data-mod] .top-tab { height: auto !important; align-self: flex-start; }   /* content height only: it sits over the 3D view, which needs the mouse */
+html[data-mod] .top-tab-inner { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important; max-width: none !important;
+  background: var(--m-surface) !important; border: 1px solid var(--m-border); border-radius: var(--m-radius) !important; backdrop-filter: blur(var(--m-blur)); gap: 6px !important; }
+html[data-mod] .top-tab-inner::before, html[data-mod] .has-active-key::before { display: none !important; }
+html[data-mod] .top-tab-item { flex-direction: column !important; height: auto !important; min-height: 2.75rem; padding: 6px 8px !important; gap: 2px !important;
+  background: var(--m-surface-2); border: 1px solid transparent; }
+html[data-mod] .top-tab-item:hover { border-color: var(--m-border); }
+html[data-mod] .top-tab .col-line { display: none !important; }
+html:not([data-mod]) .aula-mod-search { display: none; }
+html[data-mod] .aula-mod-search {
+  position: sticky; top: 0; z-index: 3; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 8px 12px; font: inherit; font-size: 13px; outline: none;
+  color: var(--m-text); background: var(--m-surface-solid); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) - 2px);
+}
+html[data-mod] .aula-mod-search:focus { border-color: var(--m-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent) 25%, transparent); }
+
+/* SSHS: the mouse illustration is a fixed 650px block in a ~500px column and got clipped; scale it to fit */
+html[data-mod] .hits-setting-container .img-box { scale: .76; }
+
+/* ---------- Settings page: the same frame as the device pages (sidebar panel + page header + cards) ---------- */
+html[data-mod] .setting-container .setting-content { position: fixed !important; inset: var(--m-top, 68px) var(--m-gap) var(--m-gap) var(--m-gap); display: block !important;
+  width: auto !important; height: auto !important; padding: 0 !important; margin: 0 !important; }
+html[data-mod] .setting-content > div:first-child { position: absolute !important; left: 0; top: 0; bottom: 0; width: var(--m-sw) !important; box-sizing: border-box; margin: 0 !important;
+  display: flex; flex-direction: column; gap: 12px; padding: 12px !important; background: var(--m-surface); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) * 1.5);
+  backdrop-filter: blur(var(--m-blur)); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+html[data-mod] .setting-content .back-btn { width: 100% !important; height: 44px !important; justify-content: flex-start !important; gap: 12px; padding: 0 12px !important; box-sizing: border-box;
+  font-size: 14px !important; font-weight: 600; color: var(--m-text) !important; background: var(--m-tint) !important; border: 0 !important; border-radius: var(--m-radius) !important; transition: background .15s; }
+html[data-mod] .setting-content .back-btn:hover { background: color-mix(in srgb, var(--m-accent) 12%, transparent) !important; }
+html[data-mod] .setting-content .back-btn svg { width: 18px !important; height: 18px !important; color: var(--m-accent); }
+html[data-mod] .setting-content .setting-side-bar { width: 100% !important; height: auto !important; background: none !important; padding: 12px 0 0 !important; border-top: 1px solid var(--m-border); border-radius: 0 !important; }
+html[data-mod] .setting-content .setting-side-bar .aula-radio { gap: 2px !important; height: auto !important; }
+html[data-mod] .setting-content .setting-side-bar .active-radio-block, html[data-mod] .setting-content .setting-side-bar .active-circle { display: none !important; }
+html[data-mod] .setting-content .setting-side-bar .radio-item { height: 40px !important; margin: 0 !important; }
+html[data-mod] .setting-content .setting-side-bar .radio-item-inner { width: 100% !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box; gap: 12px; white-space: nowrap;
+  border-radius: var(--m-radius) !important; background: none !important; box-shadow: none !important; font-size: 14px !important; color: color-mix(in srgb, var(--m-text) 75%, transparent) !important;
+  transition: background .15s, color .15s; }
+html[data-mod] .setting-content .setting-side-bar .radio-item-inner::before { content: ""; width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; }
+html[data-mod] .setting-content .setting-side-bar .radio-item:hover .radio-item-inner { background: var(--m-tint) !important; color: var(--m-text) !important; }
+html[data-mod] .setting-content .setting-side-bar .radio-item.is-select-radio .radio-item-inner { background: color-mix(in srgb, var(--m-accent) 15%, transparent) !important; color: var(--m-accent) !important; font-weight: 600; }
+html[data-mod] .setting-content .setting-side-bar .radio-item:nth-child(2) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4Z'/%3E%3Ccircle cx='7.5' cy='11' r='1'/%3E%3Ccircle cx='10.5' cy='7' r='1'/%3E%3Ccircle cx='15' cy='7.5' r='1'/%3E%3C/svg%3E"); }
+html[data-mod] .setting-content .setting-side-bar .radio-item:nth-child(3) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='20' height='11' rx='5'/%3E%3Cpath d='M7 10.5v4M5 12.5h4'/%3E%3Ccircle cx='15.5' cy='11.5' r='.6'/%3E%3Ccircle cx='17.5' cy='13.8' r='.6'/%3E%3C/svg%3E"); }
+html[data-mod] .setting-content .setting-side-bar .radio-item:nth-child(4) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E"); }
+html[data-mod] .setting-content .setting-side-bar .radio-item:nth-child(5) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z'/%3E%3Cpath d='M8.5 12h.01M12 12h.01M15.5 12h.01'/%3E%3C/svg%3E"); }
+html[data-mod] .setting-content .setting-side-bar .radio-item:nth-child(6) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E"); }
+/* content: page header, then the open tab scrolls under it */
+html[data-mod] .setting-content .setting-item-content { position: absolute !important; left: calc(var(--m-sw) + var(--m-gap)); right: 0; top: 0; bottom: 0; width: auto !important; height: auto !important;
+  margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column; overflow: hidden !important; }
+html[data-mod] .setting-content .setting-item-content::before, html[data-mod] .setting-content .setting-item-content::after { flex: none; padding: 0 4px; color: var(--m-text); white-space: nowrap; }
+html[data-mod] .setting-content .setting-item-content::before { content: var(--m-set-title, ""); order: -2; height: 36px; display: flex; align-items: flex-end; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+html[data-mod] .setting-content .setting-item-content::after { content: var(--m-set-sub, ""); order: -1; height: 24px; margin-bottom: 8px; padding-top: 3px; font-size: 13px; color: color-mix(in srgb, var(--m-text) 62%, transparent); }
+html[data-mod] .setting-content .setting-item-content > div { flex: 1 1 auto; min-height: 0; height: auto !important; overflow-y: auto !important; padding-right: 4px; box-sizing: border-box; }
+/* Theme Skin: the app's own sections become cards like the mod's */
+html[data-mod] .setting-item-content .theme-item { margin: 14px 0 0 !important; padding: 16px 18px !important; box-sizing: border-box; background: var(--m-surface); border: 1px solid var(--m-border);
+  border-radius: var(--m-radius); backdrop-filter: blur(var(--m-blur)); }
+html[data-mod] .setting-item-content .theme-item .theme-title { height: auto !important; margin: 0 0 12px !important; font-size: 11px !important; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; }
+html[data-mod] .setting-item-content .theme-item .theme-content { flex-wrap: wrap; gap: 12px !important; height: auto !important; }
+html[data-mod] .setting-item-content .theme-item .theme-group { width: 150px !important; height: auto !important; margin: 0 !important; gap: 8px; padding: 6px; box-sizing: border-box; border-radius: var(--m-radius);
+  border: 1px solid transparent; transition: border-color .2s, background .2s; }
+html[data-mod] .setting-item-content .theme-item .theme-group:hover { background: var(--m-tint); }
+html[data-mod] .setting-item-content .theme-item .theme-group.active-theme { border-color: var(--m-accent); background: color-mix(in srgb, var(--m-accent) 8%, transparent); }
+html[data-mod] .setting-item-content .theme-item .theme-color-container { width: 100% !important; height: 96px !important; padding: 0 !important; box-sizing: border-box; overflow: hidden;
+  border-radius: calc(var(--m-radius) - 4px) !important; border: 1px solid var(--m-border); }
+html[data-mod] .setting-item-content .theme-item .theme-color-container img { object-fit: cover; padding: 0 !important; }
+html[data-mod] .setting-item-content .theme-item .theme-color-container span { font-size: 12px; text-align: center; }
+html[data-mod] .setting-item-content .theme-item .use-btn { height: 30px !important; margin: 0 !important; border-radius: 999px !important; font-size: 12px !important; font-weight: 600;
+  background: var(--m-tint) !important; border: 0 !important; color: var(--m-text) !important; }
+html[data-mod] .setting-item-content .theme-item .active-theme .use-btn { background: var(--m-accent) !important; color: var(--m-on-accent) !important; }
+/* General / Feedback: one card per row */
+html[data-mod] .setting-item-content :is(.general-setting, .feedback-setting) { display: flex; flex-direction: column; gap: 8px; padding: 0 !important; }
+html[data-mod] .setting-item-content .setting-row { min-height: 60px; height: auto !important; margin: 0 !important; padding: 12px 16px !important; box-sizing: border-box; gap: 16px;
+  background: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius); backdrop-filter: blur(var(--m-blur)); font-size: 14px; color: var(--m-text) !important; }
+/* About: a centred card */
+html[data-mod] .setting-item-content .about-container { width: auto !important; height: auto !important; margin: 0 auto !important; padding: 36px 56px !important; gap: 8px; justify-content: center;
+  background: var(--m-surface); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) * 1.5); backdrop-filter: blur(var(--m-blur)); }
+html[data-mod] .setting-item-content > div:has(> .about-container) { display: flex; align-items: center; justify-content: center; }
+html[data-mod] .setting-item-content .about-container .target { color: var(--m-accent) !important; }
+
+/* ---------- "Gradient" background: soft accent light over the base colour ---------- */
+html[data-mod][data-mod-bg=aurora] #aula-mod-bg {
+  background:
+    radial-gradient(55% 45% at 88% 12%, color-mix(in srgb, var(--m-accent) 28%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 8% 92%, color-mix(in srgb, var(--m-accent) 22%, transparent), transparent 70%),
+    radial-gradient(60% 35% at 70% 88%, color-mix(in srgb, var(--m-accent) 16%, transparent), transparent 70%),
+    radial-gradient(35% 30% at 30% 18%, color-mix(in srgb, var(--m-surface-solid) 35%, transparent), transparent 70%),
+    var(--m-bg-color);
+}
+
+/* ---------- home dashboard: hero + bottom row, in the content box (device list and the Home tab) ---------- */
+#aula-mod-home { left: var(--m-cl); top: var(--m-ct); right: var(--m-gap); bottom: var(--m-gap); }
+#aula-mod-home .mh-hero { position: absolute; left: 0; right: 0; top: 0; bottom: 216px; display: flex; align-items: center; justify-content: center; gap: 40px; }
+#aula-mod-home .mh-cur { position: relative; height: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#aula-mod-home .mh-cur::before { content: ""; position: absolute; left: 50%; top: 45%; width: 320px; height: 320px; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m-accent) 38%, transparent), transparent); opacity: .7; }
+#aula-mod-home .mh-cur img { position: relative; min-height: 0; max-height: calc(100% - 56px); max-width: 380px; object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(0,0,0,.35)); }
+#aula-mod-home .mh-namepill { position: relative; padding: 8px 20px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; background: var(--m-surface); border: 1px solid var(--m-border); backdrop-filter: blur(var(--m-blur));
+  box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+/* other connected devices: one click switches (the app's own device dropdown) */
+#aula-mod-home .mh-others { display: flex; flex-direction: column; gap: 12px; max-height: 100%; overflow: auto; padding: 4px; pointer-events: auto; }
+#aula-mod-home .mh-dev { width: 150px; padding: 12px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0;
+  opacity: .75; transition: opacity .2s, border-color .2s, translate .2s; }
+#aula-mod-home .mh-dev img { width: 100%; height: 80px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
+#aula-mod-home .mh-dev b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#aula-mod-home .mh-dev small { font-size: 11px; opacity: .6; }
+#aula-mod-home .mh-dev:hover { opacity: 1; border-color: var(--m-accent); translate: 0 -2px; }
+/* nothing connected */
+#aula-mod-home .mh-none { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+#aula-mod-home .mh-none span { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 50%; margin-bottom: 8px; color: var(--m-accent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m-accent) 22%, transparent), transparent); }
+#aula-mod-home .mh-none svg { width: 56px; height: 56px; stroke-width: 1.4; }
+#aula-mod-home .mh-none b { font-size: 18px; font-weight: 600; }
+#aula-mod-home .mh-none small { font-size: 13px; }
+
+/* bottom row: quick access + device status */
+#aula-mod-home .mh-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+#aula-mod-home .mh-card { padding: 18px 20px; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; }
+#aula-mod-home h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; line-height: 1.1; padding-left: 12px; border-left: 3px solid var(--m-accent); }
+#aula-mod-home .mh-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex: 1; min-height: 0; }
+#aula-mod-home .mh-quick button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 14px; min-width: 0;
+  border-radius: var(--m-radius); background: var(--m-surface-2); border: 1px solid transparent; text-align: left; transition: border-color .2s, translate .2s, box-shadow .2s; }
+#aula-mod-home .mh-quick button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--m-accent) 45%, transparent); translate: 0 -2px;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--m-accent) 18%, transparent); }
+#aula-mod-home .mh-qi { color: var(--m-accent); margin-bottom: auto; }
+#aula-mod-home .mh-qi svg { width: 30px; height: 30px; }
+#aula-mod-home .mh-quick b { font-size: 15px; font-weight: 600; max-width: calc(100% - 18px); line-height: 1.25; }   /* room for the arrow */
+#aula-mod-home .mh-quick small { font-size: 12px; max-width: calc(100% - 18px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#aula-mod-home .mh-quick button > svg:last-child { position: absolute; right: 10px; bottom: 30px; width: 16px; height: 16px; opacity: .5; }
+#aula-mod-home .mh-smain { display: flex; align-items: center; gap: 16px; flex: 1; }
+#aula-mod-home .mh-smain b { display: block; font-size: 34px; font-weight: 700; line-height: 1; }
+#aula-mod-home .mh-smain small { font-size: 13px; white-space: nowrap; }
+#aula-mod-home .mh-smain > div { min-width: 0; }
+#aula-mod-home .mh-smain em { margin-left: auto; font-style: normal; white-space: nowrap; flex-shrink: 0; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+  background: color-mix(in srgb, #22c55e 18%, transparent); color: color-mix(in srgb, #22c55e 75%, var(--m-text)); }
+#aula-mod-home .mh-bigbat { position: relative; flex-shrink: 0; width: 34px; height: 54px; box-sizing: border-box; padding: 3px; border-radius: 7px;
+  border: 3px solid color-mix(in srgb, var(--m-text) 35%, transparent); background: linear-gradient(to top, #22c55e var(--lvl), transparent var(--lvl)) content-box; }
+#aula-mod-home .mh-bigbat.low { background: linear-gradient(to top, #ef4444 var(--lvl), transparent var(--lvl)) content-box; }
+#aula-mod-home .mh-bigbat::before { content: ""; position: absolute; left: 50%; top: -8px; translate: -50% 0; width: 12px; height: 4px; border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--m-text) 35%, transparent); }
+#aula-mod-home .mh-sfoot { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--m-border); font-size: 13px;
+  color: color-mix(in srgb, var(--m-text) 70%, transparent); }
+#aula-mod-home .mh-sfoot svg { width: 18px; height: 18px; color: var(--m-accent); }
+#aula-mod-home .mh-sname { margin-left: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#aula-mod-home .mh-empty { margin: auto 0; font-size: 14px; }
+#aula-mod-home .mh-usb { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
+  background: color-mix(in srgb, var(--m-accent) 14%, transparent); color: var(--m-accent); }
+#aula-mod-home .mh-usb svg { width: 28px; height: 28px; }
+#aula-mod-home .mh-smain b.mh-sm { font-size: 24px; white-space: nowrap; margin-bottom: 4px; }
+
+/* device list: the app's cards become the hero (centred in the content box, above the bottom row) */
+html[data-mod-home=list] .check-device-content { translate: calc((var(--m-cl) - var(--m-gap)) / 2) -64px;
+  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--m-cl) / 2), #000 calc(var(--m-cl) / 2 + 160px),
+    #000 calc(100% - var(--m-cl) / 2 - 160px), transparent calc(100% - var(--m-cl) / 2)); }
+html[data-mod-home=list] .check-device-content::after, html[data-mod-home=list] .pointer-group, html[data-mod-home=list] .empty-center { display: none !important; }
+html[data-mod-home=list] .check-device-content::before {
+  background: radial-gradient(28% 32% at 50% 48%, color-mix(in srgb, var(--m-accent) 22%, transparent), transparent);
+}
+html[data-mod-home=list] .check-device-parent { scale: 1; padding-top: 0 !important; justify-content: center !important; box-shadow: none !important; translate: none !important;
+  transition: scale .3s ease, opacity .3s ease, filter .3s ease; }
+html[data-mod-home=list] .check-device-parent:not([data-mod-active]) { scale: .7; opacity: .55; filter: saturate(.6); }
+html[data-mod-home=list] .check-device-item { background: none !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
+html[data-mod-home=list] .check-device-item::after, html[data-mod-home=list] .check-device-parent::before, html[data-mod-home=list] .check-device-parent::after,
+html[data-mod-home=list] .check-device-parent .wireless-status { display: none !important; }
+html[data-mod-home=list] .check-device-item::before { top: 52%; width: 300px; height: 300px; opacity: .7; }
+html[data-mod-home=list] .check-device-parent img { order: 1; width: 330px !important; margin: 0 !important; }
+html[data-mod-home=list] .check-device-parent .product-name { order: 2; align-self: center; margin: 2px 0 0 !important; padding: 9px 20px; border-radius: 999px;
+  font-size: 15px; line-height: 20px; background: var(--m-surface); border: 1px solid var(--m-border); backdrop-filter: blur(var(--m-blur));
+  box-shadow: 0 6px 18px rgba(0,0,0,.08); transition: border-color .2s, color .2s; }
+html[data-mod-home=list] .check-device-parent:hover .product-name { border-color: var(--m-accent); color: var(--m-accent); }
+html[data-mod][data-mod-homeon] .go-check-device { display: none !important; }
+
+/* ---------- Key Mapping -> Keyboard: 3D view (with its floating button cards) on top, tabs + 108-key keyboard under it ---------- */
+/* every tab (when the button cards can float on the view): 3D view on top, tabs + the tab's content in a panel under it */
+html[data-mod] .key-set-content:is([data-mod-kb], [data-mod-float]) { flex-direction: column; justify-content: flex-end !important; gap: 12px; }
+html[data-mod] .key-set-content:is([data-mod-kb], [data-mod-float]) .left-menu { max-width: none !important; width: 100% !important; flex: none !important; height: auto !important; min-height: 0; }
+/* other tabs get about the keyboard's height, so the view keeps its size between tabs; their content scrolls in it */
+html[data-mod] .key-set-content[data-mod-float]:not([data-mod-kb]) .left-menu { height: 54% !important; }
+html[data-mod] .key-set-content[data-mod-float]:not([data-mod-kb]) .menu-content { flex: 1 1 0 !important; min-height: 0; height: auto !important; overflow: auto !important; }
+/* System / Shortcut Command: commands as a grid of chips, group titles across */
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.menu-content-subtitle) {
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; gap: 6px !important; padding: 14px 16px !important;
+}
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.menu-content-subtitle) > :not(.menu-content-subtitle) { grid-column: 1 / -1; }
+/* no padding above: the sticky search then sits flush with the panel's top, with nothing scrolling past above it */
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.menu-content-subtitle) { padding-top: 0 !important; }
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content > .aula-mod-search { top: 0; margin: 0 0 4px; border-top-width: 14px; border-top-color: var(--m-surface-solid);
+  border-radius: 0 0 calc(var(--m-radius) - 2px) calc(var(--m-radius) - 2px); background-clip: padding-box; box-shadow: 0 8px 0 var(--m-surface-solid); }
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content-subtitle[data-mod-on] { background: var(--m-accent); border-color: var(--m-accent); color: var(--m-on-accent) !important; box-shadow: var(--m-glow); }
+html:not([data-mod]) .aula-mod-note { display: none; }
+.aula-mod-note { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 4px 0; padding: 10px 14px; font-size: 13px; color: var(--m-text);
+  background: color-mix(in srgb, var(--m-accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--m-accent) 40%, transparent); border-radius: calc(var(--m-radius) - 4px); }
+.aula-mod-note span { flex: 1; }
+.aula-mod-note button { flex: none; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--m-on-accent); background: var(--m-accent); border: 0; border-radius: calc(var(--m-radius) - 6px); }
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content-title { margin: 8px 0 0 !important; padding: 0 !important; height: auto !important; }
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content-subtitle {
+  width: auto !important; height: 34px !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--m-surface-2); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) - 4px);
+}
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content-subtitle:hover { border-color: var(--m-accent); }
+/* Special: no command list to search; Turbo Key | Combination Key side by side */
+html[data-mod] [data-mod-float] .menu-content:not(:has(.menu-content-subtitle)) > .aula-mod-search { display: none !important; }
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.special-item-header) {
+  display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; align-content: start; gap: 14px 40px !important; padding: 18px 20px !important;
+}
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.special-item-header) > * { margin: 0 !important; width: auto !important; }
+html[data-mod] [data-mod-kb] .menu-content > :not(.aula-mod-kb) { display: none !important; }
+html[data-mod] [data-mod-kb] .menu-content { display: block !important; flex: none !important; height: auto !important; padding: 16px !important; overflow: auto; }
+/* the view fills what the keyboard leaves (JS measures it into --kb-h); same --z render-big-and-clip as the list layout */
+html[data-mod-shell] .key-set-content[data-mod-float] .ModelCanvas {
+  --z: 1.7; --w: 100%; --h: calc(100% - var(--kb-h, 380px) - 12px);
+  width: calc(var(--w) * var(--z)) !important; height: calc(var(--h) * var(--z)) !important; max-width: none !important;
+  left: calc(var(--w) * (1 - var(--z)) / 2) !important; top: calc(var(--h) * (1 - var(--z)) / 2) !important; right: auto !important; bottom: auto !important;
+  border-color: transparent; clip-path: inset(calc((var(--z) - 1) / (2 * var(--z)) * 100%) round calc(var(--m-radius) * 1.5));
+}
+/* no 3D anchors for this model: the button strip goes back on top and the view is hidden */
+html[data-mod] .key-set-content[data-mod-kb]:not([data-mod-float]) .top-tab { order: -1; flex: none !important; height: auto !important; width: 100% !important; max-width: none !important; padding: 0 !important; }
+html[data-mod] .key-set-content[data-mod-kb]:not([data-mod-float]) .top-tab-inner { width: 100% !important; max-width: none !important; }
+html[data-mod] .key-set-content[data-mod-kb]:not([data-mod-float]) .ModelCanvas { display: none !important; }
+
+/* ---------- Key Mapping: System / Keyboard / Shortcut Command / Special as a segmented control with icons ---------- */
+html[data-mod] .key-set-content .menu-header {
+  display: flex !important; height: auto !important; padding: 4px !important; gap: 4px !important; flex: none;
+  background: var(--m-surface) !important; border: 1px solid var(--m-border) !important; border-radius: var(--m-radius) !important; backdrop-filter: blur(var(--m-blur));
+}
+html[data-mod] :is([data-mod-kb], [data-mod-float]) .menu-header { width: fit-content !important; min-width: 520px; margin: 0 auto; }
+html[data-mod] .key-set-content .menu-header .menu-header-item {
+  flex: 1 1 auto; gap: 6px; height: 36px !important; padding: 0 8px; white-space: nowrap; font-size: 12.5px; font-weight: 600;
+  color: color-mix(in srgb, var(--m-text) 70%, transparent) !important; border-radius: calc(var(--m-radius) - 4px) !important; transition: background .15s, color .15s;
+}
+html[data-mod] .key-set-content .menu-header .menu-header-item:hover { background: var(--m-tint) !important; color: var(--m-text) !important; }
+html[data-mod] .key-set-content .menu-header .menu-header-item.active-fn-type { background: var(--m-accent) !important; color: var(--m-on-accent) !important; box-shadow: var(--m-glow); }
+html[data-mod] .key-set-content .menu-header .menu-header-item::before {
+  content: ''; width: 15px; height: 15px; flex: none; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat;
+}
+html[data-mod] .key-set-content .menu-header-item:nth-child(1) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='6' y='3' width='12' height='18' rx='6'/%3E%3Cpath d='M12 7v4'/%3E%3C/svg%3E"); }
+html[data-mod] .key-set-content .menu-header-item:nth-child(2) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='2' y='6' width='20' height='12' rx='2'/%3E%3Cpath d='M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8'/%3E%3C/svg%3E"); }
+html[data-mod] .key-set-content .menu-header-item:nth-child(3) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E"); }
+html[data-mod] .key-set-content .menu-header-item:nth-child(4) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z'/%3E%3C/svg%3E"); }
+html:not([data-mod]) .aula-mod-kb { display: none; }
+.aula-mod-kb { position: relative; width: 100%; max-width: 1100px; margin: 26px auto 0; aspect-ratio: 22.5 / 6.5; container-type: inline-size; }
+.aula-mod-kb::before { content: attr(data-hint); position: absolute; left: 0; top: -26px; font-size: 12px; color: color-mix(in srgb, var(--m-text) 60%, transparent); }
+.aula-mod-kb button {
+  position: absolute; left: calc(var(--x) * 100% / 22.5); top: calc(var(--y) * 100% / 6.5);
+  width: calc(var(--w) * 100% / 22.5 - 5px); height: calc(var(--h) * 100% / 6.5 - 5px); box-sizing: border-box;
+  display: flex; align-items: flex-start; justify-content: flex-start; padding: .45em .55em; white-space: nowrap; overflow: hidden;
+  font: 600 clamp(9px, 1.15cqw, 13px) var(--m-font); color: var(--m-text); cursor: pointer;
+  background: var(--m-surface-2); border: 1px solid var(--m-border); border-bottom-width: 3px; border-radius: calc(var(--m-radius) * .5);
+  transition: background .12s, border-color .12s, translate .12s, box-shadow .12s;
+}
+.aula-mod-kb button.media { color: var(--m-accent); }
+.aula-mod-kb button:hover:not(:disabled) { border-color: var(--m-accent); background: color-mix(in srgb, var(--m-accent) 14%, transparent); }
+.aula-mod-kb button:active:not(:disabled) { translate: 0 2px; border-bottom-width: 1px; }
+.aula-mod-kb button.on { background: var(--m-accent); border-color: var(--m-accent); color: var(--m-on-accent); box-shadow: var(--m-glow); }
+.aula-mod-kb button:disabled { opacity: .35; cursor: default; }
+.left-menu.aula-disabled .aula-mod-kb { opacity: .55; }
+html[data-mod-shell] .key-set-content .top-tab-inner { width: 100% !important; box-sizing: border-box; }
+
+/* ---------- Key Mapping: button cards float beside the 3D mouse (JS sets --fx/--fy, draws #aula-mod-leads) ---------- */
+html[data-mod] .key-set-content[data-mod-float] :is(.top-tab, .top-tab-inner) { position: static !important; }
+/* its cards are placed on the view, so the strip itself takes no room */
+html[data-mod] .key-set-content[data-mod-float] .top-tab { order: -1; flex: none !important; width: 0 !important; height: 0 !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+html[data-mod] .key-set-content[data-mod-float] .top-tab-inner { display: block !important; padding: 0 !important; background: none !important; border: 0 !important; backdrop-filter: none !important; }
+html[data-mod] .key-set-content[data-mod-float] .top-tab-item {
+  position: absolute !important; left: var(--fx); top: var(--fy); z-index: 3; width: 108px !important; min-height: 0; margin: 0 !important; box-sizing: border-box;
+  background: color-mix(in srgb, var(--m-surface-solid) 82%, transparent); border: 1px solid var(--m-border); backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+html[data-mod] .key-set-content[data-mod-float] .top-tab-item.active-key { border-color: var(--m-accent); box-shadow: 0 0 0 1px var(--m-accent) inset, 0 4px 14px rgba(0, 0, 0, .25); }
+#aula-mod-leads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+#aula-mod-leads g { fill: none; stroke: color-mix(in srgb, var(--m-text) 50%, transparent); stroke-width: 1.25; stroke-linejoin: round; transition: stroke .15s;
+  filter: drop-shadow(0 0 1.5px rgba(0,0,0,.85)); }   /* the halo keeps a line readable over the white shell too */
+#aula-mod-leads g.hover { stroke: var(--m-text); stroke-width: 1.5; }
+#aula-mod-leads circle { r: 4px; fill: var(--m-text); stroke: rgba(0,0,0,.6); stroke-width: 2; }
+#aula-mod-leads g.on { stroke: var(--m-accent); stroke-width: 2; }
+#aula-mod-leads g.on circle { r: 5px; fill: var(--m-accent); stroke: var(--m-on-accent); }
+/* Special's two-column grid: the note takes a row of its own on top */
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.special-item-header):has(> .aula-mod-note) { grid-template-rows: auto repeat(3, auto); }
+html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.special-item-header) > .aula-mod-note { grid-row: 1; }
+html[data-mod] .key-set-content[data-mod-float] .top-tab-item.active-key :is(.key-name, .fn-name) { color: var(--m-on-accent) !important; }
+html[data-mod] .key-set-content[data-mod-float] .top-tab-item.active-key .key-name { opacity: .75; }
+
+/* ---------- Key Mapping -> Shortcut Command: edit the macros right here ---------- */
+html:not([data-mod]) .aula-mod-macros { display: none; }
+.aula-mod-macros { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--m-border); }
+.aula-mod-macros b { flex: 0 0 100%; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--m-text) 65%, transparent); }
+.aula-mod-macros button { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  color: var(--m-text); background: transparent; border: 1px dashed var(--m-border); border-radius: calc(var(--m-radius) - 4px); }
+.aula-mod-macros button:hover { border-color: var(--m-accent); border-style: solid; color: var(--m-accent); }
+.aula-mod-macros svg { width: 14px; height: 14px; }
+.aula-mod-macros small { font-size: 11px; font-weight: 500; opacity: .6; }
+/* while the mod opens a macro's editor for you, the Shortcut Commands page under it is not shown */
+html[data-mod-macro-edit] .macro-list { visibility: hidden; }
+/* no mouse button picked: the app disables the whole column (tabs too). Keep the tabs, search, note and macro edits
+   usable; only the commands stay off, and look it */
+html[data-mod] .key-set-content .left-menu.aula-disabled { opacity: 1 !important; cursor: default !important; }
+html[data-mod] .key-set-content .left-menu.aula-disabled :is(.menu-header, .menu-content, .aula-mod-search, .aula-mod-note, .aula-mod-macros) { pointer-events: auto; }
+html[data-mod] .key-set-content .left-menu.aula-disabled .menu-content > :not(.aula-mod-search, .aula-mod-note, .aula-mod-macros, .aula-mod-kb, .menu-content-title) { pointer-events: none; opacity: .4; }
+html[data-mod] .key-set-content .left-menu.aula-disabled .aula-mod-kb { pointer-events: none; }
+
+/* ================= DPI Settings: presets as a chip bar, levels as a card grid, polling rate as pills ================= */
+html[data-mod-shell] .dpi-setting-container { flex-direction: column !important; gap: 12px !important; height: 100%; min-height: 0; }
+/* presets: one bar across the top */
+html[data-mod-shell] .preset-container { flex-direction: row !important; align-items: center; width: 100% !important; height: auto !important; flex: none !important; gap: 8px;
+  padding: 8px 10px 8px 18px; box-sizing: border-box; background: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius); backdrop-filter: blur(var(--m-blur)); }
+html[data-mod-shell] .preset-container > :is(.preset-header, .preset-content) { background: none !important; border: 0 !important; backdrop-filter: none !important; padding: 0 !important; margin: 0 !important; }
+html[data-mod-shell] .preset-header { order: 2; width: auto !important; height: auto !important; flex: none; }
+html[data-mod-shell] .preset-header .icon-box { width: 36px !important; height: 36px !important; border-radius: 999px !important; border: 1px dashed var(--m-border); }
+html[data-mod-shell] .preset-header .icon-box:hover { border-color: var(--m-accent); color: var(--m-accent); }
+html[data-mod-shell] .preset-content { flex-direction: row !important; align-items: center; gap: 6px !important; flex: 1 1 auto !important; min-width: 0; height: auto !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+html[data-mod-shell] .preset-content .preset-title { flex: none; margin: 0 6px 0 0 !important; font-size: 11px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--m-text) 50%, transparent) !important; }
+html[data-mod-shell] .preset-content .preset-title:not(:first-child) { margin-left: 10px !important; padding-left: 14px; border-left: 1px solid var(--m-border); }
+html[data-mod-shell] .preset-content > .item-center { flex: none; width: auto !important; margin: 0 !important; }
+html[data-mod-shell] .preset-item-chosen { display: none !important; }
+html[data-mod-shell] .preset-item { width: auto !important; height: 34px !important; padding: 0 16px !important; margin: 0 !important; border-radius: 999px !important; white-space: nowrap; font-size: 13px; font-weight: 600;
+  background: var(--m-surface-2) !important; border: 1px solid var(--m-border); color: var(--m-text) !important; }
+html[data-mod-shell] .preset-item:hover { border-color: var(--m-accent); }
+html[data-mod-shell] .preset-item.choosed-dpi { background: var(--m-accent) !important; border-color: var(--m-accent); color: var(--m-on-accent) !important; box-shadow: var(--m-glow); }
+html[data-mod-shell] .preset-item.choosed-dpi > div::before { display: none !important; }
+/* the profile: header + body */
+html[data-mod-shell] .dpi-info-template { width: 100% !important; flex: 1 1 0 !important; min-height: 0; margin: 0 !important; }
+html[data-mod-shell] .dpi-info-header { height: 56px !important; padding: 0 12px 0 20px !important; }
+html[data-mod-shell] .dpi-info-header > div:first-child { font-size: 16px; font-weight: 700; }
+html[data-mod-shell] .dpi-info-template > .flex-1 { flex-direction: column !important; gap: 22px !important; padding: 20px !important; overflow: auto; }
+/* levels */
+html[data-mod-shell] .dpi-info-content { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px !important; width: 100% !important; height: auto !important; counter-reset: lvl; overflow: visible !important; align-content: start; align-items: start; flex: none !important; }
+html[data-mod-shell] .dpi-info-content::before, html[data-mod-shell] .dpi-info-template > .flex-1 > .w-216px > :first-child {
+  grid-column: 1 / -1; font-size: 12px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; margin: 0 !important; }
+html[data-mod-shell] .dpi-info-content::before { content: var(--m-dpi-levels, 'DPI levels'); }
+html[data-mod-shell] .dpi-item {
+  counter-increment: lvl; display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 12px; width: auto !important; height: auto !important; margin: 0 !important;
+  padding: 14px 16px 16px !important; box-sizing: border-box; cursor: pointer; transition: border-color .15s, background .15s;
+  background: var(--m-surface-2) !important; border: 1px solid var(--m-border) !important; border-radius: var(--m-radius) !important; box-shadow: none !important; }
+html[data-mod-shell] .dpi-item:hover { border-color: color-mix(in srgb, var(--m-accent) 60%, var(--m-border)) !important; }
+html[data-mod-shell] .dpi-item.active-dpi { background: linear-gradient(160deg, color-mix(in srgb, var(--m-accent) 16%, var(--m-surface-2)), var(--m-surface-2)) !important;
+  border-color: var(--m-accent) !important; box-shadow: 0 0 0 1px var(--m-accent) inset, var(--m-glow) !important; }
+html[data-mod-shell] .dpi-item .dpi-header { width: 100% !important; height: auto !important; padding: 0 !important; margin: 0 !important; justify-content: space-between; gap: 8px; }
+html[data-mod-shell] .dpi-item .dpi-color { width: auto !important; height: auto !important; padding: 0 !important; background: none !important; gap: 10px; flex: 1 1 auto; justify-content: flex-start !important; }
+html[data-mod-shell] .dpi-item .color-picker { order: -1; }
+html[data-mod-shell] .dpi-item .dpi-color > .common-text { font-size: 0 !important; width: auto !important; }
+html[data-mod-shell] .dpi-item .dpi-color > .common-text::before { content: var(--m-dpi-level, 'Level') ' ' counter(lvl); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in srgb, var(--m-text) 65%, transparent); }
+html[data-mod-shell] .dpi-item .color-picker { width: auto !important; height: auto !important; padding: 0 !important; background: none !important; font-size: 0 !important; opacity: 1 !important; }
+html[data-mod-shell] .dpi-item .color-picker .el-color-picker__trigger { width: 22px !important; height: 22px !important; padding: 0 !important; border-radius: 999px !important; border: 2px solid var(--m-border) !important; overflow: hidden; }
+html[data-mod-shell] .dpi-item .color-picker :is(.el-color-picker__color, .el-color-picker__color-inner) { border: 0 !important; border-radius: 999px !important; }
+html[data-mod-shell] .dpi-item .dpi-xy-lock { width: auto !important; gap: 8px; font-size: 11px; }
+html[data-mod-shell] .dpi-item .dpi-content { width: 100% !important; height: auto !important; padding: 0 !important; margin: 0 !important; }
+html[data-mod-shell] .dpi-item .is-lock { flex-direction: column-reverse !important; align-items: stretch !important; gap: 10px; opacity: 1 !important; }
+html[data-mod-shell] .dpi-item .is-lock.aula-disabled .slider-container { opacity: .45; }
+html[data-mod-shell] .dpi-item .el-input-number { width: 100% !important; height: auto !important; }
+html[data-mod-shell] .dpi-item .el-input-number .el-input__wrapper { padding: 0 !important; background: none !important; box-shadow: none !important; }
+html[data-mod-shell] .dpi-item .el-input-number .el-input__inner { height: 34px !important; text-align: left !important; font-size: 26px !important; font-weight: 800; letter-spacing: -.01em; color: var(--m-text) !important; -webkit-text-fill-color: currentColor; }
+html[data-mod-shell] .dpi-item .el-input-number :is(.el-input, .el-input__wrapper) { border: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important; }
+html[data-mod-shell] .dpi-item .el-input-number { border: 0 !important; background: none !important; }
+html[data-mod-shell] .dpi-item .el-input-number :is(.el-input-number__increase, .el-input-number__decrease) { background: var(--m-tint) !important; border: 0 !important; border-radius: 6px !important; width: 26px !important; }
+html[data-mod-shell] .dpi-item .is-lock.aula-disabled .el-input-number :is(.el-input-number__increase, .el-input-number__decrease) { display: none; }
+html[data-mod-shell] .dpi-item .slider-container .slider-outer { height: 10px !important; }
+html[data-mod-shell] .dpi-item .slider-container .slider-outer .slider-thumb { height: 18px !important; width: 18px !important; top: 50% !important; translate: -25% -50%; }
+/* polling rate: every rate as a pill, no dropdown */
+html[data-mod-shell] .dpi-info-template > .flex-1 > .w-216px { width: 100% !important; display: flex; flex-direction: column; gap: 10px; }
+html[data-mod-shell] .dpi-info-template .aula-select .select-show-box { display: none !important; }
+html[data-mod-shell] .dpi-info-template .aula-select-content { position: static !important; height: auto !important; max-height: none !important; overflow: visible !important; opacity: 1 !important; visibility: visible !important;
+  display: flex !important; flex-wrap: wrap; gap: 6px; width: 100% !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; }
+html[data-mod-shell] .dpi-info-template .aula-select-content .select-item { width: auto !important; height: 36px !important; padding: 0 18px !important; border-radius: 999px !important; justify-content: center; font-size: 13px; font-weight: 600;
+  background: var(--m-surface-2) !important; border: 1px solid var(--m-border); color: var(--m-text) !important; cursor: pointer; }
+html[data-mod-shell] .dpi-info-template .aula-select-content .select-item:hover { border-color: var(--m-accent); }
+html[data-mod-shell] .dpi-info-template .aula-select-content .select-item.active-select { background: var(--m-accent) !important; border-color: var(--m-accent); color: var(--m-on-accent) !important; box-shadow: var(--m-glow); }
+html[data-mod-shell] .preset-header { font-size: 0 !important; gap: 0 !important; }
+html[data-mod-shell] .preset-header > :not(.icon-box) { display: none !important; }
+html[data-mod-shell] .dpi-item .dpi-color > .common-text { flex: 1 1 auto; text-align: left !important; margin: 0 !important; }
+html[data-mod-shell] .preset-item::before, html[data-mod-shell] .preset-item > div::before { display: none !important; }
+html[data-mod-shell] .preset-header .icon-box { display: grid !important; place-items: center; }
+html[data-mod-shell] .preset-header .icon-box svg { position: static !important; margin: 0 !important; }
+
+/* ================= SSHS Settings: mouse + button picker on the left, the mode's settings as cards on the right ================= */
+html[data-mod-shell] .hits-setting-container > .setting-container:last-child { order: -1; }
+html[data-mod-shell] .hits-setting-container > .setting-container { gap: 12px; min-width: 0; }
+html[data-mod-shell] .hits-setting-container .check-header { height: auto !important; padding: 5px !important; }
+html[data-mod-shell] .hits-setting-container .check-header .aula-segment { height: 40px !important; }
+/* the mouse: a lit stage */
+html[data-mod-shell] .hits-setting-container .img-container { position: relative; overflow: hidden; border-radius: var(--m-radius) !important; border: 1px solid var(--m-border);
+  background: radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--m-accent) 22%, transparent), transparent 70%), var(--m-surface) !important; }
+html[data-mod-shell] .hits-setting-container .img-container::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 9%; height: 18px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .45), transparent); pointer-events: none; }
+html[data-mod-shell] .hits-setting-container .img-box { scale: .8; }
+html[data-mod-shell] .hits-setting-container .img-box :is(line) { stroke: var(--m-accent) !important; }
+html[data-mod-shell] .hits-setting-container .img-box circle { fill: var(--m-accent) !important; stroke: var(--m-accent) !important; }
+/* settings */
+html[data-mod-shell] .hits-setting-container .setting-box { padding: 22px !important; overflow: auto; }
+html[data-mod-shell] .hits-setting-container .setting-box > div { display: flex; flex-direction: column; gap: 10px; }
+html[data-mod-shell] .hits-setting-container .setting-box .header-title { height: auto !important; margin: 0 !important; padding: 14px 16px; box-sizing: border-box; gap: 16px;
+  background: var(--m-surface-2); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) - 2px); }
+html[data-mod-shell] .hits-setting-container .setting-box .header-title > div:first-child { flex: 1 1 auto; width: auto !important; height: auto !important; }
+html[data-mod-shell] .hits-setting-container .setting-box .header-title .title { font-size: 14px !important; font-weight: 600; margin: 0 0 3px !important; }
+html[data-mod-shell] .hits-setting-container .setting-box .header-title .tips { font-size: 12px !important; line-height: 1.45; color: color-mix(in srgb, var(--m-text) 60%, transparent) !important; }
+/* the mode's own heading: no card */
+html[data-mod-shell] .hits-setting-container .setting-box > div > .header-title:first-child:has(> :only-child) { background: none; border: 0; padding: 0 0 6px; }
+html[data-mod-shell] .hits-setting-container .setting-box > div > .header-title:first-child:has(> :only-child) .title { font-size: 20px !important; font-weight: 700; }
+html[data-mod-shell] .hits-setting-container .setting-box > div > .header-title:first-child:has(> :only-child) .tips { font-size: 13px !important; }
+/* the slider: a card with the value large */
+html[data-mod-shell] .hits-setting-container .setting-box > div > .title { margin: 10px 0 0 !important; font-size: 12px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; }
+html[data-mod-shell] .hits-setting-container .progress-container { height: auto !important; align-items: center; gap: 18px !important; padding: 18px 18px 14px; box-sizing: border-box;
+  background: var(--m-surface-2); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) - 2px); }
+html[data-mod-shell] .hits-setting-container .progress-container.aula-disabled { opacity: .5; }
+html[data-mod-shell] .hits-setting-container .progress-container .slider-outer { height: 12px !important; }
+html[data-mod-shell] .hits-setting-container .progress-container .slider-thumb { height: 22px !important; width: 22px !important; top: 50% !important; }
+html[data-mod-shell] .hits-setting-container .progress-tips { margin-top: 10px; font-size: 11px !important; color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; }
+html[data-mod-shell] .hits-setting-container .progress-container .el-input-number { width: 96px !important; height: 44px !important; max-width: none !important; }
+html[data-mod-shell] .hits-setting-container .progress-container .el-input-number :is(.el-input, .el-input__wrapper) { height: 100% !important; box-sizing: border-box; }
+html[data-mod-shell] .hits-setting-container .progress-container .el-input__inner { height: 100% !important; font-size: 24px !important; font-weight: 800; }
+html[data-mod-shell] .hits-setting-container .progress-container .el-input__wrapper { background: var(--m-surface) !important; }
+
+/* ---------- DPI: one bar for every level (handles = levels), the cards become compact chips under it ---------- */
+html:not([data-mod]) .aula-mod-dpibar { display: none; }
+.aula-mod-dpibar { position: relative; flex: none; height: 96px; margin: 4px 22px 0; user-select: none; }
+.aula-mod-dpibar .track { position: absolute; left: 0; right: 0; top: 52px; height: 10px; border-radius: 999px; background: var(--m-tint); box-shadow: 0 0 0 1px var(--m-border) inset; }
+.aula-mod-dpibar .fill { position: absolute; top: 0; bottom: 0; left: var(--lo); right: calc(100% - var(--hi)); border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--m-accent) 35%, transparent), var(--m-accent)); }
+.aula-mod-dpibar em { position: absolute; left: var(--p); top: 20px; translate: -50% 0; font-style: normal; font-size: 10px; font-weight: 600; color: color-mix(in srgb, var(--m-text) 45%, transparent); }
+.aula-mod-dpibar em::before { content: ''; position: absolute; left: 50%; top: -10px; width: 1px; height: 6px; background: var(--m-border); }
+.aula-mod-dpibar button { position: absolute; left: var(--p); top: 57px; translate: -50% -50%; width: 22px; height: 22px; padding: 0; border-radius: 999px; cursor: grab; touch-action: none;
+  background: var(--c, #fff); border: 3px solid var(--m-surface-solid); box-shadow: 0 0 0 1px var(--m-border), 0 3px 10px rgba(0, 0, 0, .4); transition: scale .12s, box-shadow .12s; }
+.aula-mod-dpibar button:hover { scale: 1.15; }
+.aula-mod-dpibar button.on { box-shadow: 0 0 0 2px var(--m-accent), 0 0 14px color-mix(in srgb, var(--m-accent) 60%, transparent); z-index: 2; }
+.aula-mod-dpibar button.drag { cursor: grabbing; scale: 1.25; z-index: 3; }
+.aula-mod-dpibar button span { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  font-size: 12px; font-weight: 800; color: var(--m-text); background: var(--m-surface-2); border: 1px solid var(--m-border); pointer-events: none; }
+.aula-mod-dpibar button:is(.on, .drag) span { background: var(--m-accent); border-color: var(--m-accent); color: var(--m-on-accent); }
+.aula-mod-dpibar button:not(.on, .drag, :hover) span { opacity: .85; }
+/* the level cards: compact chips (the bar is the slider now) */
+html[data-mod-shell] .dpi-info-content { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 10px !important; }
+html[data-mod-shell] .dpi-item { padding: 10px 12px !important; gap: 6px !important; }
+html[data-mod-shell] .dpi-item .slider-container { display: none !important; }
+html[data-mod-shell] .dpi-item .el-input-number .el-input__inner { font-size: 20px !important; height: 28px !important; }
+html[data-mod-shell] .dpi-item.active-dpi .dpi-header { flex-wrap: wrap; }
+html[data-mod-shell] .dpi-item .color-picker { width: 22px !important; flex: none !important; }
+
+/* ---------- Parameter Settings: toggle tiles, rotary knobs, LOD/lighting visuals ---------- */
+html[data-mod-shell] .meta-container { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px !important; align-content: start; }
+html[data-mod-shell] .meta-container > :is(.meta-item, .meta-center) { grid-column: 1 / -1; height: auto !important; margin: 0 !important; }
+html[data-mod-shell] .meta-container > .meta-item { order: 1; gap: 14px !important; border: 0 !important; background: none !important; backdrop-filter: none !important; padding: 0 !important; }
+html[data-mod-shell] .meta-container > .meta-center { order: 2; align-items: stretch !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px !important; }
+html[data-mod-shell] .meta-container .meta-center-inner { display: contents !important; }
+html[data-mod-shell] .meta-container > .lod-container { order: 3; }
+html[data-mod-shell] .meta-container > .device-light-set { order: 4; }
+html[data-mod-shell] .meta-container :is(.lod-container, .debounce-container, .sleep-container, .sensor-container, .device-light-set) {
+  height: auto !important; margin: 0 !important; padding: 16px !important; box-sizing: border-box; background: var(--m-surface) !important; display: flex !important; flex-direction: column; gap: 12px; }
+html[data-mod-shell] .meta-container .status-header { font-size: 14px !important; font-weight: 700; gap: 8px; }
+html[data-mod-shell] .meta-container .status-subtitle { font-size: 12px !important; color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; }
+
+/* toggle tiles */
+html[data-mod-shell] .meta-container .status-container { position: relative; flex-direction: column; align-items: stretch !important; padding: 14px 16px !important; box-sizing: border-box; cursor: pointer;
+  background: var(--m-surface) !important; transition: border-color .2s, background .2s, box-shadow .2s; }
+html[data-mod-shell] .meta-container .status-container:hover { border-color: color-mix(in srgb, var(--m-accent) 45%, transparent) !important; }
+html[data-mod-shell] .meta-container .status-container .status-content-left { width: 100% !important; }
+html[data-mod-shell] .meta-container .status-container .status-header { flex-direction: column; align-items: flex-start !important; gap: 10px; }
+html[data-mod-shell] .meta-container .status-container .status-header svg { width: 20px !important; height: 20px !important; padding: 9px; border-radius: 12px; box-sizing: content-box;
+  background: var(--m-tint); color: color-mix(in srgb, var(--m-text) 75%, transparent); transition: background .2s, color .2s; }
+html[data-mod-shell] .meta-container .status-container .status-subtitle { margin-top: 4px; }
+html[data-mod-shell] .meta-container .status-container[data-mod-on] { border-color: color-mix(in srgb, var(--m-accent) 60%, transparent) !important;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--m-accent) 18%, var(--m-surface)), var(--m-surface)) !important; box-shadow: 0 8px 24px color-mix(in srgb, var(--m-accent) 18%, transparent); }
+html[data-mod-shell] .meta-container .status-container[data-mod-on] .status-header svg { background: var(--m-accent); color: var(--m-on-accent); box-shadow: var(--m-glow); }
+html[data-mod-shell] .meta-container .status-container .aula-switch { position: absolute !important; top: 16px; right: 16px; width: 44px !important; height: 24px !important; min-width: 0 !important;
+  background: color-mix(in srgb, var(--m-text) 16%, transparent) !important; transition: background .2s; }
+html[data-mod-shell] .meta-container .status-container .aula-switch :is(.off-item, .on-item) { font-size: 0 !important; width: 50% !important; }
+html[data-mod-shell] .meta-container .status-container .aula-active-switch { width: 18px !important; height: 18px !important; top: 3px !important; left: 3px !important;
+  background: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,.35); transition: left .2s; }
+html[data-mod-shell] .meta-container .status-container[data-mod-on] .aula-switch { background: var(--m-accent) !important; }
+html[data-mod-shell] .meta-container .status-container[data-mod-on] .aula-active-switch { left: 23px !important; }
+
+/* rotary knobs (debounce, sleep, sensor angle); the app's own controls stay in place, invisible, and do the work */
+html[data-mod-shell] .meta-container :is(.debounce-content, .sleep-content, .sensor-num, .sensor-client, .drag-outer) {
+  position: absolute !important; left: 0 !important; top: 0 !important; width: 300px !important; visibility: hidden !important; pointer-events: none !important; }
+html[data-mod-shell] .meta-container :is(.debounce-container, .sleep-container, .sensor-container) { position: relative; overflow: visible !important; }
+html[data-mod-shell] .meta-container .sensor-header { height: auto !important; }
+.aula-mod-knob { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; outline: none; user-select: none; color: var(--m-text); font-family: var(--m-font); }
+.aula-mod-knob .dial { position: relative; width: 168px; aspect-ratio: 1; margin: 22px 0 10px; cursor: grab; touch-action: none; }
+.aula-mod-knob.drag .dial { cursor: grabbing; }
+.aula-mod-knob .dial > svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.aula-mod-knob .trk, .aula-mod-knob .val { fill: none; stroke-width: 10; stroke-linecap: round; }
+.aula-mod-knob .trk { stroke: color-mix(in srgb, var(--m-text) 10%, transparent); }
+.aula-mod-knob .val { stroke: var(--m-accent); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--m-accent) 60%, transparent)); }
+.aula-mod-knob .tk line { stroke: color-mix(in srgb, var(--m-text) 35%, transparent); stroke-width: 2; stroke-linecap: round; }
+.aula-mod-knob .th { fill: #fff; stroke: var(--m-accent); stroke-width: 4; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); transition: r .15s; }
+.aula-mod-knob:is(.drag, :focus-visible) .th { r: 11px; }
+.aula-mod-knob .cap { position: absolute; inset: 26%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--m-text) 16%, var(--m-surface-solid)), var(--m-surface-solid) 72%);
+  box-shadow: 0 10px 22px rgba(0,0,0,.4), inset 0 1px 0 color-mix(in srgb, var(--m-text) 18%, transparent); pointer-events: none; }
+.aula-mod-knob .cap i { position: absolute; inset: 0; rotate: var(--a, 0deg); transition: rotate .15s; }
+.aula-mod-knob .cap i::before { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: var(--m-accent); box-shadow: var(--m-glow); }
+.aula-mod-knob .cap b { font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.aula-mod-knob .cap small { font-size: 11px; font-weight: 600; margin-top: 3px; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--m-text) 55%, transparent); }
+.aula-mod-knob .lbl button { position: absolute; translate: -50% -50%; padding: 2px 5px; border: 0; border-radius: 6px; background: none; cursor: pointer; white-space: nowrap;
+  font: 600 11px/1.2 var(--m-font); color: color-mix(in srgb, var(--m-text) 50%, transparent); transition: color .15s, background .15s; }
+.aula-mod-knob .lbl button:hover { color: var(--m-text); background: var(--m-tint); }
+.aula-mod-knob .lbl button.on { color: var(--m-accent); }
+/* sensor angle: a half dial whose mouse turns by the real angle */
+.aula-mod-knob.sensor .dial { width: 200px; margin-bottom: -46px; }
+.aula-mod-knob.sensor .cap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.aula-mod-knob.sensor .cap .photo { rotate: var(--a, 0deg); transition: rotate .15s; filter: drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
+.aula-mod-knob.sensor .cap .ghost { opacity: .14; filter: grayscale(1) brightness(1.6); }
+.aula-mod-knob.sensor .cap:not([data-img=""]) .mouse, .aula-mod-knob.sensor .cap[data-img=""] img { display: none; }
+.aula-mod-knob.sensor .cap { inset: calc(50% - 56px); background: none; box-shadow: none; }
+.aula-mod-knob.sensor .cap[data-img=""] .mouse { position: absolute; inset: 14% 30%; width: auto; height: auto; }
+.aula-mod-knob.sensor .mouse { width: 100%; height: 100%; overflow: visible; rotate: var(--a, 0deg); transition: rotate .15s; filter: drop-shadow(0 8px 12px rgba(0,0,0,.45)); }
+.aula-mod-knob.sensor .mouse rect:first-child { fill: color-mix(in srgb, var(--m-text) 88%, var(--m-surface-solid)); }
+.aula-mod-knob.sensor .mouse path { fill: none; stroke: color-mix(in srgb, var(--m-surface-solid) 70%, transparent); stroke-width: 1.5; }
+.aula-mod-knob.sensor .mouse .whl { fill: var(--m-accent); }
+.aula-mod-knob .foot { position: relative; display: flex; align-items: center; gap: 14px; }
+.aula-mod-knob .foot button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--m-border); background: var(--m-tint); color: var(--m-text); font: 600 18px/1 var(--m-font); cursor: pointer; }
+.aula-mod-knob .foot button:hover { border-color: var(--m-accent); color: var(--m-accent); }
+.aula-mod-knob .read { min-width: 64px; text-align: center; font-size: 26px; font-weight: 800; }
+
+/* LOD: the mouse lifted 1mm / 2mm above the surface */
+html[data-mod-shell] .meta-container .lod-content { height: auto !important; flex: 1; display: flex; }
+html[data-mod-shell] .meta-container :is(.lod-content, .seg-container) { background: none !important; padding: 0 !important; border: 0 !important; }
+html[data-mod-shell] .meta-container :is(.lod-container, .device-light-set) .aula-segment { height: auto !important; gap: 10px !important; background: none !important; padding: 0 !important; }
+html[data-mod-shell] .meta-container :is(.lod-container, .device-light-set) .active-seg { display: none !important; }
+html[data-mod-shell] .meta-container :is(.lod-container, .device-light-set) .aula-segment-item { max-width: none !important; flex: 1 1 0; box-sizing: border-box; cursor: pointer;
+  background: var(--m-surface-2) !important; border: 1px solid var(--m-border); color: color-mix(in srgb, var(--m-text) 70%, transparent) !important; transition: border-color .2s, background .2s, color .2s; }
+html[data-mod-shell] .meta-container :is(.lod-container, .device-light-set) .aula-segment-item:hover { border-color: color-mix(in srgb, var(--m-accent) 45%, transparent); }
+html[data-mod-shell] .meta-container :is(.lod-container, .device-light-set) .aula-segment-item.is-select-seg { border-color: var(--m-accent); color: var(--m-text) !important;
+  background: color-mix(in srgb, var(--m-accent) 14%, var(--m-surface-2)) !important; box-shadow: 0 0 0 1px var(--m-accent) inset; }
+html[data-mod-shell] .meta-container :is(.lod-container, .device-light-set) .aula-segment-item .common-text { color: inherit !important; font-weight: 700; }
+html[data-mod-shell] .meta-container .lod-container .aula-segment { align-self: stretch; }
+html[data-mod-shell] .meta-container .lod-container .aula-segment-item { height: auto !important; min-height: 150px; flex-direction: column; justify-content: flex-end !important; gap: 0; padding: 0 0 14px; }
+html[data-mod-shell] .meta-container .lod-container .aula-segment-item::before { content: ""; order: 1; width: 64px; height: 26px; border-radius: 32px 32px 7px 7px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-text) 85%, transparent), color-mix(in srgb, var(--m-text) 55%, transparent)); margin-bottom: var(--lift); transition: margin .3s; }
+html[data-mod-shell] .meta-container .lod-container .aula-segment-item::after { content: ""; order: 2; width: 92px; height: 3px; border-radius: 2px; margin-bottom: 14px;
+  background: color-mix(in srgb, var(--m-text) 30%, transparent); box-shadow: 0 calc(var(--lift) * -1) 14px color-mix(in srgb, var(--m-accent) 0%, transparent); }
+html[data-mod-shell] .meta-container .lod-container .aula-segment-item .common-text { order: 3; font-size: 18px !important; }
+html[data-mod-shell] .meta-container .lod-container .aula-segment-item:nth-child(2) { --lift: 6px; }
+html[data-mod-shell] .meta-container .lod-container .aula-segment-item:nth-child(3) { --lift: 14px; }
+html[data-mod-shell] .meta-container .lod-container .aula-segment-item.is-select-seg::after { background: var(--m-accent); box-shadow: 0 0 12px var(--m-accent); }
+
+/* DPI lighting: effect previews, speed as rising bars, brightness as a thick progress bar */
+html[data-mod-shell] .meta-container .device-light-set { gap: 14px; }
+html[data-mod-shell] .meta-container .device-light-set .device-title { font-size: 11px !important; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; }
+html[data-mod-shell] .meta-container .device-light-set .seg-container { height: auto !important; }
+html[data-mod-shell] .meta-container .device-light-set > .w-full:not(.device-light-params) .aula-segment-item { height: 54px !important; gap: 10px; }
+html[data-mod-shell] .meta-container .device-light-set > .w-full:not(.device-light-params) .aula-segment-item::before { content: ""; width: 16px; height: 16px; border-radius: 50%; flex: none; }
+html[data-mod-shell] .meta-container .device-light-set > .w-full:not(.device-light-params) .aula-segment-item:nth-child(2)::before { border: 2px solid color-mix(in srgb, var(--m-text) 35%, transparent); box-sizing: border-box; }
+html[data-mod-shell] .meta-container .device-light-set > .w-full:not(.device-light-params) .aula-segment-item:nth-child(3)::before { background: var(--m-accent); box-shadow: 0 0 12px var(--m-accent); }
+html[data-mod-shell] .meta-container .device-light-set > .w-full:not(.device-light-params) .aula-segment-item:nth-child(4)::before { background: var(--m-accent); animation: aula-mod-breathe 2.4s ease-in-out infinite; }
+@keyframes aula-mod-breathe { 0%, 100% { opacity: .25; box-shadow: 0 0 0 var(--m-accent); } 50% { opacity: 1; box-shadow: 0 0 16px var(--m-accent); } }
+html[data-mod-shell] .meta-container .device-light-params { align-items: stretch !important; gap: 14px !important; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment { gap: 6px !important; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item { height: 76px !important; flex-direction: column; justify-content: flex-end !important; gap: 8px; padding-bottom: 8px; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item::before { content: ""; width: 10px; border-radius: 3px; background: color-mix(in srgb, var(--m-text) 18%, transparent); transition: background .2s; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item:nth-child(2)::before { height: 8px; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item:nth-child(3)::before { height: 15px; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item:nth-child(4)::before { height: 22px; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item:nth-child(5)::before { height: 29px; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item:nth-child(6)::before { height: 36px; }
+html[data-mod-shell] .meta-container .device-light-params :is(.aula-segment-item:has(~ .is-select-seg), .is-select-seg)::before { background: var(--m-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--m-accent) 60%, transparent); }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment-item .common-text { font-size: 11px !important; }
+html[data-mod-shell] .meta-container .device-light-params .aula-segment.aula-disabled { opacity: .4; }
+html[data-mod-shell] .meta-container .device-light-params .seg-container.item-center { gap: 12px; height: 76px !important; }
+html[data-mod-shell] .meta-container .device-light-params .slider-outer { height: 40px !important; border-radius: 12px !important; overflow: hidden; background: var(--m-surface-2) !important; border: 1px solid var(--m-border); box-sizing: border-box; cursor: pointer; }
+html[data-mod-shell] .meta-container .device-light-params .slider-inner { height: 100% !important; margin: 0 !important; border-radius: 0 !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--m-accent) 35%, transparent), var(--m-accent)) !important; }
+html[data-mod-shell] .meta-container .device-light-params .slider-thumb { width: 4px !important; height: 20px !important; top: 50% !important; translate: -50% -50%; transform: none !important;
+  border-radius: 2px !important; background: #fff !important; box-shadow: 0 0 8px rgba(0,0,0,.4); }
+html[data-mod-shell] .meta-container .device-light-params .el-input-number { width: 84px !important; max-width: none !important; height: 40px !important; }
+html[data-mod-shell] .meta-container .device-light-params .el-input-number :is(.el-input, .el-input__wrapper) { height: 100% !important; box-sizing: border-box; }
+html[data-mod-shell] .meta-container .device-light-params .el-input__inner { height: 100% !important; font-size: 18px !important; font-weight: 800; }
+
+/* ---------- Shortcut Commands: macro cards ---------- */
+html[data-mod-shell] .macro-list { height: auto !important; background: var(--m-surface) !important; }
+html[data-mod-shell] .macro-list .macro-item-group { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px !important; height: auto !important; padding: 6px 0 4px; }
+html[data-mod-shell] .macro-list .macro-item { position: relative; height: auto !important; min-height: 118px; margin: 0 !important; padding: 14px 16px !important; box-sizing: border-box; cursor: pointer;
+  flex-direction: column; align-items: stretch !important; justify-content: flex-start; font-size: 0 !important; color: var(--m-text) !important;
+  background: var(--m-surface-2) !important; border: 1px solid var(--m-border); border-radius: var(--m-radius) !important; transition: border-color .2s, transform .2s, box-shadow .2s; }
+html[data-mod-shell] .macro-list .macro-item:hover { border-color: var(--m-accent); transform: translateY(-2px); box-shadow: 0 10px 24px color-mix(in srgb, var(--m-accent) 18%, transparent); }
+html[data-mod-shell] .macro-list .macro-item::after { content: ""; position: absolute; right: 14px; top: 14px; width: 18px; height: 18px; opacity: .45; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+html[data-mod-shell] .macro-list .macro-item:hover::after { opacity: 1; background: var(--m-accent); }
+.aula-mod-mprev { display: flex; flex-direction: column; gap: 10px; flex: 1; font-size: 13px; }
+.aula-mod-mprev b { font-size: 20px; font-weight: 800; }
+.aula-mod-mprev .keys { display: flex; flex-wrap: wrap; gap: 5px; min-height: 26px; align-items: center; }
+.aula-mod-mprev kbd, html[data-mod-shell] .macro-drawer .action-code::before { font-family: var(--m-font); font-weight: 700; }
+.aula-mod-mprev kbd { min-width: 18px; height: 24px; padding: 0 7px; box-sizing: border-box; display: inline-grid; place-items: center; font-size: 11px; border-radius: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-text) 16%, transparent), color-mix(in srgb, var(--m-text) 7%, transparent));
+  border: 1px solid var(--m-border); box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.aula-mod-mprev i { font-style: normal; opacity: .5; }
+.aula-mod-mprev small { margin-top: auto; font-size: 12px; color: color-mix(in srgb, var(--m-text) 55%, transparent); }
+html[data-mod-shell] .macro-list .macro-item[data-mod-empty] { border-style: dashed; }
+html[data-mod-shell] .macro-list .macro-item[data-mod-empty] small { color: var(--m-accent); }
+
+/* ---------- Shortcut Command editor: a panel over the content area, the sidebar stays in view ---------- */
+html[data-mod-shell] .drawer-overlay:has(.macro-drawer) { background: rgba(0,0,0,.45) !important; }
+html[data-mod-shell] .drawer-overlay:has(.macro-drawer) .drawer-container { position: fixed !important; left: var(--m-cl); right: var(--m-gap); top: var(--m-top, 68px); bottom: var(--m-gap);
+  width: auto !important; max-width: none !important; height: auto !important; padding: 0 !important; box-sizing: border-box; overflow: hidden;
+  background: var(--m-surface-solid) !important; border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) * 1.5); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+html[data-mod-shell] .macro-drawer { flex-direction: column; height: 100% !important; padding: 0 !important; color: var(--m-text); }
+html[data-mod-shell] .macro-drawer .macro-header { position: static !important; height: 56px !important; padding: 0 8px 0 22px !important; box-sizing: border-box; font-size: 17px !important; font-weight: 700;
+  background: none !important; border-bottom: 1px solid var(--m-border); justify-content: space-between; }
+html[data-mod-shell] .macro-drawer .close-btn { width: 40px !important; height: 40px !important; border-radius: 10px; position: static !important; }
+html[data-mod-shell] .macro-drawer .close-btn:hover { background: var(--m-tint); }
+html[data-mod-shell] .macro-drawer .macro-drawer-content { display: grid !important; grid-template-columns: auto 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 16px 14px;
+  flex: 1; min-height: 0; height: auto !important; padding: 18px 22px !important; box-sizing: border-box; background: none !important; }
+html[data-mod-shell] .macro-drawer .macro-drawer-content > * { margin: 0 !important; }
+html[data-mod-shell] .macro-drawer :is(.action-header, .action-center, .action-content) { grid-column: 1 / -1; }
+/* name, stats and the record / reset / save buttons */
+html[data-mod-shell] .macro-drawer .action-header { height: auto !important; gap: 12px; padding: 0 !important; }
+html[data-mod-shell] .macro-drawer .macro-name { font-size: 26px !important; font-weight: 800; height: auto !important; gap: 6px; }
+.aula-mod-mstats { margin-right: auto; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--m-tint); color: color-mix(in srgb, var(--m-text) 70%, transparent); }
+.aula-mod-mstats:empty { display: none; }
+html[data-mod-shell] .macro-drawer .action-right { gap: 8px !important; margin-left: auto; }
+html[data-mod-shell] .macro-drawer .action-right .common-text { width: auto !important; max-width: none !important; height: 38px !important; padding: 0 16px !important; box-sizing: border-box; overflow: visible !important;
+  display: flex !important; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px !important; font-weight: 700; border-radius: 10px !important;
+  background: var(--m-tint) !important; border: 1px solid var(--m-border) !important; color: var(--m-text) !important; transition: border-color .2s, background .2s; }
+html[data-mod-shell] .macro-drawer .action-right .common-text:hover { border-color: var(--m-accent) !important; }
+html[data-mod-shell] .macro-drawer .action-right .common-text:first-child::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 8px #ff4d5e; }
+html[data-mod-shell] .macro-drawer .action-right .common-text.active-recording { background: color-mix(in srgb, #ff4d5e 22%, transparent) !important; border-color: #ff4d5e !important; }
+html[data-mod-shell] .macro-drawer .action-right .common-text.active-recording::before { border-radius: 2px; animation: aula-mod-rec 1s ease-in-out infinite; }
+@keyframes aula-mod-rec { 50% { opacity: .25; } }
+html[data-mod-shell] .macro-drawer .action-right .common-text:last-child { background: var(--m-accent) !important; border-color: var(--m-accent) !important; color: var(--m-on-accent) !important; box-shadow: var(--m-glow); }
+/* trigger mode: a labelled segmented bar, nothing cut off */
+html[data-mod-shell] .macro-drawer .action-center { flex-direction: column; align-items: stretch !important; gap: 8px; height: auto !important; padding: 0 !important; background: none !important; }
+html[data-mod-shell] .macro-drawer .macro-center-title { width: auto !important; height: auto !important; min-height: 0 !important; line-height: 1.4 !important; text-align: left !important; padding: 0 !important; background: none !important; justify-content: flex-start !important;
+  font-size: 11px !important; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--m-text) 55%, transparent) !important; overflow: visible !important; }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment { height: 50px !important; padding: 4px !important; box-sizing: border-box; }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment :is(.aula-segment-item, .active-seg) { height: 42px !important; }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment-item .common-text { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; text-align: center; line-height: 1.2; font-size: 12.5px !important; font-weight: 600; }
+html[data-mod-shell] .macro-drawer .macro-action-input { gap: 8px; }
+/* trigger mode: the app slides one pill over equal-width items, which leaves "Loop Count" + its number box cramped.
+   Here the selected item is coloured itself, so the last item can take the room it needs. */
+html[data-mod-shell] .macro-drawer .action-center .aula-segment .active-seg { display: none !important; }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment-item { flex: 1 1 0 !important; width: auto !important; min-width: 0; max-width: none !important; transition: background .2s, color .2s; }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment-item:last-child { flex: 1.4 1 0 !important; }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment-item:not(.is-select-seg):hover { background: color-mix(in srgb, var(--m-text) 5%, transparent) !important; }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment-item.is-select-seg { background: var(--m-accent) !important; box-shadow: var(--m-glow); }
+html[data-mod-shell] .macro-drawer .action-center .aula-segment-item.is-select-seg > .common-text,
+html[data-mod-shell] .macro-drawer .action-center .is-select-seg .macro-action-input > .common-text { color: var(--m-on-accent) !important; }
+html[data-mod-shell] .macro-drawer .action-center .macro-action-input { justify-content: center; width: auto !important; padding: 0 6px; box-sizing: border-box; }
+html[data-mod-shell] .macro-drawer .action-center .macro-action-input > .common-text { white-space: nowrap !important; flex: none; max-width: none !important; width: auto !important; }
+html[data-mod-shell] .macro-drawer .action-center .macro-action-input .el-input-number { width: 84px !important; flex: none; }
+/* actions: numbered rows, keycaps, press / release, delay */
+html[data-mod-shell] .macro-drawer .action-content { height: auto !important; min-height: 0; max-height: none !important; overflow-y: auto !important; counter-reset: act; padding: 2px 6px 2px 0 !important; margin-top: 2px !important; display: flex; flex-direction: column; gap: 6px; }
+html[data-mod-shell] .macro-drawer .action-content:not(:has(.action-item))::before { content: var(--m-macro-empty); margin: auto; max-width: 340px; padding: 26px; text-align: center; line-height: 1.5;
+  font-size: 13px; color: color-mix(in srgb, var(--m-text) 55%, transparent); border: 1px dashed var(--m-border); border-radius: var(--m-radius); }
+html[data-mod-shell] .macro-drawer .action-item { counter-increment: act; position: relative; flex: none; height: 52px !important; margin: 0 !important; padding: 0 10px 0 58px !important; box-sizing: border-box;
+  border: 1px solid var(--m-border) !important; border-radius: 12px !important; background: var(--m-surface-2) !important; transition: border-color .2s; }
+html[data-mod-shell] .macro-drawer .action-item:hover { border-color: color-mix(in srgb, var(--m-accent) 45%, transparent) !important; }
+html[data-mod-shell] .macro-drawer .action-item::before { content: counter(act, decimal-leading-zero); position: absolute; left: 14px; font-size: 11px; font-weight: 700; color: color-mix(in srgb, var(--m-text) 45%, transparent); }
+html[data-mod-shell] .macro-drawer .action-item::after { content: ""; position: absolute; left: 38px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; box-sizing: border-box;
+  background: var(--m-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--m-accent) 60%, transparent); }
+html[data-mod-shell] .macro-drawer .action-item:has(.aula-segment-item:nth-child(3).is-select-seg)::after { background: none; border: 2px solid var(--m-accent); box-shadow: none; }
+html[data-mod-shell] .macro-drawer .action-item-left { gap: 12px !important; width: auto !important; }
+html[data-mod-shell] .macro-drawer .action-item-left::after { content: "ms"; margin-left: -6px; font-size: 12px; color: color-mix(in srgb, var(--m-text) 50%, transparent); }
+html[data-mod-shell] .macro-drawer .drag-icon { cursor: grab; opacity: .5; }
+html[data-mod-shell] .macro-drawer .action-code { width: auto !important; min-width: 64px; height: 34px !important; padding: 0 12px !important; box-sizing: border-box; font-size: 0 !important; cursor: pointer;
+  border-radius: 8px !important; border: 1px solid var(--m-border) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-text) 16%, var(--m-surface-solid)), color-mix(in srgb, var(--m-text) 6%, var(--m-surface-solid))) !important;
+  box-shadow: 0 3px 0 rgba(0,0,0,.45), inset 0 1px 0 color-mix(in srgb, var(--m-text) 14%, transparent); transition: transform .1s; }
+html[data-mod-shell] .macro-drawer .action-code::before { content: attr(data-k); font-size: 13px; color: var(--m-text); white-space: nowrap; }
+html[data-mod-shell] .macro-drawer .action-code:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+html[data-mod-shell] .macro-drawer .action-code.active-actions-item { border-color: var(--m-accent) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--m-accent) 40%, transparent); animation: aula-mod-rec 1s ease-in-out infinite; }
+html[data-mod-shell] .macro-drawer .action-item .aula-segment { width: 230px !important; flex: none; height: 36px !important; padding: 2px !important; box-sizing: border-box; }
+html[data-mod-shell] .macro-drawer .action-item .aula-segment :is(.aula-segment-item, .active-seg) { height: 32px !important; }
+html[data-mod-shell] .macro-drawer .key-action-item { gap: 6px; }
+html[data-mod-shell] .macro-drawer .key-action-item .common-text { overflow: visible !important; text-overflow: clip !important; font-size: 12.5px !important; font-weight: 600; }
+html[data-mod-shell] .macro-drawer .action-item .el-input-number { width: 92px !important; max-width: none !important; }
+html[data-mod-shell] .macro-drawer .delete-icon { margin-left: auto; border-radius: 8px; opacity: .45; transition: opacity .2s, background .2s, color .2s; }
+html[data-mod-shell] .macro-drawer .action-item:hover .delete-icon { opacity: 1; }
+html[data-mod-shell] .macro-drawer .delete-icon:hover { background: color-mix(in srgb, #ff4d5e 18%, transparent); color: #ff4d5e; }
+/* footer: insert a key, set every delay */
+html[data-mod-shell] .macro-drawer .inset-btn:not(.h-34px\!) { width: auto !important; max-width: none !important; height: 40px !important; padding: 0 16px !important; gap: 8px; white-space: nowrap; overflow: visible !important;
+  border: 1px dashed color-mix(in srgb, var(--m-accent) 60%, transparent) !important; border-radius: 10px !important; background: color-mix(in srgb, var(--m-accent) 8%, transparent) !important; color: var(--m-accent) !important; font-weight: 700; }
+html[data-mod-shell] .macro-drawer .inset-btn:not(.h-34px\!) .common-text { overflow: visible !important; text-overflow: clip !important; color: inherit !important; }
+html[data-mod-shell] .macro-drawer .inset-btn:not(.h-34px\!):hover { border-style: solid !important; }
+html[data-mod-shell] .macro-drawer .macro-drawer-content > .justify-between { gap: 10px; font-size: 13px; }
+html[data-mod-shell] .macro-drawer .macro-drawer-content > .justify-between > .flex { gap: 8px; }
+
+/* ---------- Keyboard pages: the app hangs its tool column 47px right of the 768px keyboard view; the shell's narrower content clipped it ---------- */
+html[data-mod-shell] .keyboard-container > .relative:has(> .side-menu) { translate: -90px 0; }
+/* Key settings: the app's 108-key picker is 72rem wide at zoom .8, wider than the card left beside the macro list */
+html[data-mod-shell] .key-container .key-content .key-map { zoom: .7 !important; }
+
+/* ---------- theme switch: the new theme grows as a circle (JS animates ::view-transition-new) ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* the action list scrolls (the app keeps it at the newest action): fade its edges instead of cutting rows in half */
+html[data-mod-shell] .macro-drawer .action-content { -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent); padding-block: 8px; box-sizing: border-box; }
+
+/* ---------- motion: the app fades the old page out, then fades + bounces the new one in (~0.6 s, blank in between),
+   and slides drawers across the whole window with `transition: all`. Inside the shell: short, plain fades. ---------- */
+html[data-mod-shell] .full-container[class*="-enter-active"] { transition: opacity .14s ease-out !important; }
+html[data-mod-shell] .full-container[class*="-leave-active"] { transition: opacity .08s ease-in !important; }
+html[data-mod-shell] .full-container[class*="-enter-from"], html[data-mod-shell] .full-container[class*="-leave-to"] { transform: none !important; }
+html[data-mod-shell] :is(.drawer-right-enter-active, .drawer-right-leave-active) { transition: transform .24s cubic-bezier(.2, .8, .2, 1), opacity .16s ease !important; }
+html[data-mod-shell] :is(.drawer-right-enter-from, .drawer-right-leave-to) { transform: translateX(28px) !important; opacity: 0 !important; }
+html[data-mod-shell] :is(.drawer-mask-enter-active, .drawer-mask-leave-active) { transition: opacity .18s ease !important; }
