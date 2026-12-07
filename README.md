@@ -1,87 +1,89 @@
 # AULA Hub Mod
 
-Giao diện mới cho **Aula Hub** (phần mềm của chuột/bàn phím AULA): bố cục hiện đại, chủ đề sáng/tối tùy biến hoàn toàn, hình nền, phông chữ tiếng Việt.
+**English** | [Tiếng Việt](README.vi.md)
+
+A new interface for **Aula Hub** (the software for AULA mice and keyboards): a modern layout, fully customizable light and dark themes, custom backgrounds and bundled fonts.
 
 > [!IMPORTANT]
-> - **Không chính thức**, không liên kết với AULA.
-> - **Chỉ thay đổi giao diện**: không đụng tới driver, firmware hay cách app giao tiếp với thiết bị. Mọi cài đặt thiết bị vẫn do chính Aula Hub thực hiện.
-> - Làm và kiểm tra trên **Aula Hub 1.1.22**. Bản Aula Hub mới hơn **có thể không được hỗ trợ**: nếu app cập nhật làm giao diện lỗi, hãy gỡ mod hoặc cài lại Aula Hub.
-> - Dùng cho **mục đích cá nhân**, phi thương mại. Xem [LICENSE](LICENSE).
+> - **Unofficial**, not affiliated with AULA.
+> - **Visual changes only**: it does not touch drivers, firmware or how the app talks to your device. Every device setting is still applied by Aula Hub itself.
+> - Built and tested on **Aula Hub 1.1.22**. Newer Aula Hub versions **may not be supported**: if an app update breaks the interface, remove the mod or reinstall Aula Hub.
+> - For **personal, non-commercial use**. See [LICENSE](LICENSE).
 
-## So sánh giao diện
+## Before / after
 
-| Gốc (Aula Hub 1.1.22) | Có mod |
+| Stock (Aula Hub 1.1.22) | With the mod |
 |---|---|
-| ![Chọn thiết bị — gốc](docs/screenshots/stock-checkDevice.png) | ![Trang chủ — mod](docs/screenshots/mod-mouse-modHome.png) |
-| **Chọn thiết bị**: chỉ có thẻ thiết bị | **Trang chủ**: thiết bị, thiết bị khác, truy cập nhanh, trạng thái kết nối/pin |
-| ![Key Mapping — gốc](docs/screenshots/stock-mouse-keySet.png) | ![Key Mapping — mod](docs/screenshots/mod-mouse-keySet.png) |
-| **Gán phím**: danh sách dài một cột | **Gán phím**: đường nối tới từng nút trên mô hình 3D, ô tìm lệnh, lưới lệnh |
-| ![Parameter — gốc](docs/screenshots/stock-mouse-metaSet.png) | ![Parameter — mod](docs/screenshots/mod-mouse-metaSet.png) |
-| **Thông số**: các dải nút bấm | **Thông số**: núm xoay, xoay cảm biến bằng ảnh chuột, LOD và hiệu ứng đèn trực quan |
-| ![Shortcut — gốc](docs/screenshots/stock-mouse-macroSet.png) | ![Shortcut — mod](docs/screenshots/mod-mouse-macroSet.png) |
-| **Lệnh tắt**: chỉ có tên M1…M5 | **Lệnh tắt**: thẻ macro xem trước phím, số thao tác và thời lượng |
-| ![Cài đặt — gốc](docs/screenshots/stock-setting.png) | ![Cài đặt — mod](docs/screenshots/mod-setting.png) |
-| **Cài đặt** gốc | **Cài đặt** của mod: chủ đề, preset, màu, hình nền, phông chữ, sao lưu |
+| ![Device select, stock](docs/screenshots/stock-checkDevice.png) | ![Home, mod](docs/screenshots/mod-mouse-modHome.png) |
+| **Device select**: device cards only | **Home**: your device, other devices, quick access, connection and battery status |
+| ![Key Mapping, stock](docs/screenshots/stock-mouse-keySet.png) | ![Key Mapping, mod](docs/screenshots/mod-mouse-keySet.png) |
+| **Key Mapping**: one long single-column list | **Key Mapping**: lines to each button on the 3D model, command search, command grid |
+| ![Parameters, stock](docs/screenshots/stock-mouse-metaSet.png) | ![Parameters, mod](docs/screenshots/mod-mouse-metaSet.png) |
+| **Parameters**: rows of buttons | **Parameters**: knobs, sensor angle shown on the mouse, visual LOD and light effects |
+| ![Shortcuts, stock](docs/screenshots/stock-mouse-macroSet.png) | ![Shortcuts, mod](docs/screenshots/mod-mouse-macroSet.png) |
+| **Shortcut Commands**: just the names M1…M5 | **Shortcut Commands**: macro cards with key preview, action count and duration |
+| ![Settings, stock](docs/screenshots/stock-setting.png) | ![Settings, mod](docs/screenshots/mod-setting.png) |
+| Stock **Settings** | The mod's **Settings**: themes, presets, colors, background, fonts, backup |
 
-### Chủ đề sáng
+### Light theme
 
-| Trang chủ | Thông số | Cài đặt |
+| Home | Parameters | Settings |
 |---|---|---|
 | ![](docs/screenshots/mod-light-modHome.png) | ![](docs/screenshots/mod-light-metaSet.png) | ![](docs/screenshots/mod-light-setting.png) |
 
-## Tính năng
+## Features
 
-- **Khung app mới**: thanh bên với thiết bị, các trang và hồ sơ onboard; tiêu đề trang; trang chủ có truy cập nhanh và trạng thái thiết bị.
-- **Chủ đề Tối / Sáng / Theo Windows**: mỗi chủ đề có bộ màu và hình nền riêng, tùy chỉnh toàn bộ. Nút mặt trời/mặt trăng trên thanh tiêu đề đổi chủ đề, có hiệu ứng chuyển dạng vòng tròn.
-- **Preset màu** (Midnight Blue, Neon Violet, Toxic Green, Crimson, Amber, Cyan, Sakura, Mono), mỗi preset có cả bản sáng và tối; lưu preset của riêng bạn.
-- **Hình nền**: skin của app, màu trơn, dải màu, hoặc ảnh / GIF / video của bạn (chỉnh độ tối, mờ, bão hòa).
-- **Phông chữ tiếng Việt đi kèm**: Be Vietnam Pro, Inter, Nunito, Montserrat, không cần mạng.
-- **Bo góc, cỡ chữ tối thiểu, độ trong và độ mờ của khung**.
-- **Trang thiết bị dễ dùng hơn**: gán phím với mô hình 3D, DPI, SSHS, núm xoay cho thông số, thẻ macro có phím xem trước; hỗ trợ bàn phím (VD: AG75 Ultra).
-- **Sao lưu**: xuất/nhập file `.json`, copy mã cấu hình.
-- Tự theo **ngôn ngữ của app** (Tiếng Việt / English).
-- Style được nạp trong `<head>` nên app không bị nháy giao diện gốc khi mở.
+- **New app shell**: a sidebar with your device, its pages and onboard profiles; page headers; a home page with quick access and device status.
+- **Dark / Light / Follow Windows themes**: each theme has its own fully editable colors and background. The sun/moon button in the title bar switches themes with a circular reveal animation.
+- **Color presets** (Midnight Blue, Neon Violet, Toxic Green, Crimson, Amber, Cyan, Sakura, Mono), each with a light and a dark version; save your own.
+- **Backgrounds**: the app's skin, a solid color, a gradient, or your own image / GIF / video (with dim, blur and saturation).
+- **Bundled fonts**: Be Vietnam Pro, Inter, Nunito, Montserrat; work offline.
+- **Corner radius, minimum font size, panel opacity and blur**.
+- **Friendlier device pages**: key mapping on the 3D model, DPI, SSHS, knobs for parameters, macro cards with key preview; keyboard support (e.g. AG75 Ultra).
+- **Backup**: export/import a `.json` file, copy your config.
+- Follows **the app's language** (English / Tiếng Việt).
+- Styles load in `<head>`, so the app never flashes its stock look on start.
 
-## Cài đặt
+## Install
 
-1. Tải `AulaHubMod-Setup.exe` ở [Releases](https://github.com/hiimgyn/aula-hub-mod/releases/latest) (hoặc tự build, xem bên dưới).
-2. Chạy file, công cụ sẽ tự tìm thư mục cài Aula Hub (không thấy thì bấm **Đổi thư mục**).
-3. Bấm **Cài mod** (hoặc **Cập nhật mod** nếu đã cài). Aula Hub sẽ được đóng lại trong lúc cài.
-4. Mở Aula Hub. Tùy chỉnh ở **Cài đặt → Theme Skin → AULA Mod**.
+1. Download `AulaHubMod-Setup.exe` from [Releases](https://github.com/hiimgyn/aula-hub-mod/releases/latest) (or build it yourself, see below).
+2. Run it. It finds your Aula Hub install folder (if not, click **Đổi thư mục** / *Change folder*).
+3. Click **Cài mod** / *Install* (or **Cập nhật mod** / *Update* if already installed). Aula Hub is closed while installing.
+4. Open Aula Hub. Customize it under **Settings → Theme Skin → AULA Mod**.
 
-**Cập nhật**: mod tự kiểm tra [Releases](https://github.com/hiimgyn/aula-hub-mod/releases) (tối đa 12 giờ một lần, chỉ gửi một yêu cầu đọc tới `api.github.com`). Khi có bản mới, thanh bên và phần AULA Mod hiện nút **Bản mới vX.Y.Z**: bấm để mở trang tải, rồi chạy `AulaHubMod-Setup.exe` mới và bấm **Cập nhật mod**. Mod không tự cài ngầm vì thư mục Aula Hub cần quyền quản trị.
+**Updates**: the mod checks [Releases](https://github.com/hiimgyn/aula-hub-mod/releases) at most once every 12 hours (a single read-only request to `api.github.com`). When a new version is out, the sidebar and the AULA Mod section show an **Update vX.Y.Z** button: click it to open the download page, then run the new `AulaHubMod-Setup.exe` and click **Cập nhật mod** / *Update*. The mod does not install silently, because the Aula Hub folder needs administrator rights.
 
-**Gỡ mod**: chạy lại `AulaHubMod-Setup.exe` và bấm **Gỡ mod**, hoặc tắt nhanh bằng công tắc trong phần AULA Mod.
+**Uninstall**: run `AulaHubMod-Setup.exe` again and click **Gỡ mod** / *Remove*, or turn the mod off quickly with the switch in the AULA Mod section.
 
-### Trình cài đặt làm gì
+### What the installer does
 
-- Sao lưu `resources\app.asar` gốc thành `app.asar.aula-mod-backup` (lần cài đầu).
-- Thêm vào `app.asar` các file `aula-mod.css`, `aula-mod.js`, phông chữ, cùng một thẻ `<link>`/`<script>` trong `index.html`. Không sửa file nào khác.
-- Sau khi ghi, kiểm tra lại toàn bộ file còn lại của app vẫn **giống hệt từng byte** so với bản gốc.
-- Không cài nếu bản Aula Hub bật kiểm tra toàn vẹn `app.asar` (mod sẽ làm app không chạy).
+- Backs up the original `resources\app.asar` as `app.asar.aula-mod-backup` (on first install).
+- Adds `aula-mod.css`, `aula-mod.js` and the fonts to `app.asar`, plus one `<link>`/`<script>` tag in `index.html`. No other file is changed.
+- After writing, verifies that every other file of the app is still **byte-for-byte identical** to the original.
+- Refuses to install if the Aula Hub build enforces `app.asar` integrity checks (the mod would stop the app from starting).
 
-## Build từ mã nguồn
+## Build from source
 
-Chỉ cần Windows (dùng `csc.exe` có sẵn của .NET Framework 4):
+Windows only (uses the `csc.exe` that ships with .NET Framework 4):
 
 ```powershell
-powershell -NoProfile -File build.ps1                    # bản dev, không kiểm tra cập nhật
-powershell -NoProfile -File build.ps1 -Version v1.2.3    # gắn số phiên bản
+powershell -NoProfile -File build.ps1                    # dev build, no update check
+powershell -NoProfile -File build.ps1 -Version v1.2.3    # stamped with a version
 # -> dist\AulaHubMod-Setup.exe
 ```
 
-**Phát hành**: đẩy một tag `v*` (VD: `git tag v1.2.3 && git push origin v1.2.3`). GitHub Actions (`.github/workflows/release.yml`) sẽ build và tạo Release kèm `AulaHubMod-Setup.exe`. Các bản mod đã cài sẽ thấy thông báo cập nhật.
+**Releasing**: push a `v*` tag (e.g. `git tag v1.2.3 && git push origin v1.2.3`). GitHub Actions (`.github/workflows/release.yml`) builds it and creates a Release with `AulaHubMod-Setup.exe`. Installed mods will show the update notice.
 
-| Thư mục | Nội dung |
+| Folder | Contents |
 |---|---|
-| `src/aula-mod.css`, `src/aula-mod.js` | Toàn bộ giao diện của mod |
-| `src/fonts/` | Phông chữ đi kèm (`.woff2`) và giấy phép OFL |
-| `installer/` | Trình cài đặt (C#, WinForms) |
-| `docs/screenshots/` | Ảnh so sánh trong README |
+| `src/aula-mod.css`, `src/aula-mod.js` | The whole mod UI |
+| `src/fonts/` | Bundled fonts (`.woff2`) and their OFL licenses |
+| `installer/` | The installer (C#, WinForms) |
+| `docs/screenshots/` | README screenshots |
 
-## Giấy phép
+## License
 
-Sử dụng cá nhân, phi thương mại; chỉ thay đổi giao diện; không cam kết hỗ trợ các bản Aula Hub mới hơn. Chi tiết xem [LICENSE](LICENSE).
-Phông chữ đi kèm dùng giấy phép SIL Open Font License 1.1 (`src/fonts/licenses/`).
+Personal, non-commercial use; visual changes only; no commitment to support newer Aula Hub versions. See [LICENSE](LICENSE).
+Bundled fonts are under the SIL Open Font License 1.1 (`src/fonts/licenses/`).
 
-"AULA" và "Aula Hub" là thương hiệu của chủ sở hữu tương ứng. Nếu có vấn đề về bản quyền hoặc cần gỡ bỏ, vui lòng liên hệ qua [GitHub Issues](https://github.com/hiimgyn/aula-hub-mod/issues) hoặc hiimgyn@gmail.com.
+"AULA" and "Aula Hub" are trademarks of their respective owners. For any issue, copyright concern or takedown request, please contact me via [GitHub Issues](https://github.com/hiimgyn/aula-hub-mod/issues) or hiimgyn@gmail.com.
