@@ -422,9 +422,11 @@
     }
     return out
   }
-  function findAnchors({ scene, camera }, bottom) {
+  function findAnchors({ scene, camera }) {
     const L = store()?.deviceLayout, V = camera.position.constructor
     if (!L?.length) return null
+    // the bottom button: the app turns the mouse over for it (the card's label can't tell, it follows the app's language)
+    const bottom = L.map(it => Math.abs(+it.rotationX || 0) > 1)
     const meshes = []
     scene.updateMatrixWorld(); scene.traverse(o => { if (o.isMesh && o.type !== 'Reflector' && o.visible) meshes.push(o) })
     if (!meshes.length) return null
@@ -534,7 +536,6 @@
       if (pick.has(i)) return pick.get(i)
       const o = spot(it), d = tgt.clone().sub(o).normalize(), near = hit(o, d, false)
       // no piece: the bottom button's spot looks down through the shell, so of the ray's two crossings take the lower one
-      // ponytail: picked by the card's label (/^bottom|底/), a layout flag would be better if the app ever gives one
       const f = bottom[i] && near && hit(o, d, true)
       return f && f.y < near.y ? f : near
     })
@@ -549,7 +550,7 @@
     const root = document.querySelector('.key-set-content'), mc = root?.querySelector('.ModelCanvas'), canvas = mc?.querySelector('canvas')
     const cards = root ? [...root.querySelectorAll('.top-tab-item')] : []
     const view = S.enabled && canvas && root.querySelector('.is-show') && viewOf(canvas)
-    if (view && !anchorsOf.has(view.scene)) anchorsOf.set(view.scene, findAnchors(view, cards.map(c => /^\s*(bottom|底)/i.test(c.textContent))))   // null = no layout yet: retried below
+    if (view && !anchorsOf.has(view.scene)) anchorsOf.set(view.scene, findAnchors(view))   // null = no layout yet: retried below
     const anchors = view && anchorsOf.get(view.scene)
     const on = !!(anchors && anchors.length === cards.length && anchors.every(Boolean))
     if (view && !anchors) anchorsOf.delete(view.scene)
