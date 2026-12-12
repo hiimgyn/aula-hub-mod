@@ -381,10 +381,48 @@
   const viewOf = canvas => [...renderers].find(r => r.domElement === canvas)?.__modView
 
   // Key Mapping: the app's button cards float beside the 3D mouse, each with a leader line to its button.
-  // The app's layout gives, per button, the camera spot it flies to when the button is picked; a ray from that spot to
-  // where the camera looks lands on the button. The hit is kept in its mesh's own space, so it follows rotation/animation.
+  // The model names its parts by material (左键 left key, 右键 right key, 滚轮和侧键 wheel + side keys, 外壳 shell...).
+  // The key/wheel meshes are split into connected pieces (wheel, each side key), and each button of the app's layout takes
+  // the free piece lying the way the app's camera spot for it lies; the node sits where that spot looks onto the piece.
+  // Without such pieces (another model, or the bottom button, which has none) a ray from the spot onto the whole model.
+  // The point is kept in its mesh's own space, so it follows rotation/animation, with its outward normal: a button turned
+  // away from the camera is drawn hidden.
   const anchorsOf = new WeakMap(), orderOf = new WeakMap()
-  function findAnchors({ scene, camera }) {
+  function keyPieces(meshes, V) {
+    const out = []
+    for (const m of meshes) {
+      if (!/键|滚轮|key|button|wheel/i.test(m.material?.name || '')) continue
+      const pos = m.geometry.attributes.position, idx = m.geometry.index, cnt = idx ? idx.count : pos.count
+      // vertices joined by position (seams duplicate them), triangles joined through shared vertices
+      const ids = new Map(), par = [], vid = new Int32Array(pos.count)
+      const find = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x }
+      for (let i = 0; i < pos.count; i++) {
+        const k = pos.getX(i).toFixed(4) + ',' + pos.getY(i).toFixed(4) + ',' + pos.getZ(i).toFixed(4)
+        let v = ids.get(k); if (v === undefined) { v = par.length; par.push(v); ids.set(k, v) } vid[i] = v
+      }
+      const vi = i => vid[idx ? idx.getX(i) : i]
+      for (let i = 0; i < cnt; i += 3) { const r = find(vi(i)); par[find(vi(i + 1))] = r; par[find(vi(i + 2))] = r }
+      const groups = new Map()
+      for (let i = 0; i < cnt; i += 3) { const r = find(vi(i)); let g = groups.get(r); if (!g) groups.set(r, g = []); g.push(i) }
+      const mine = []
+      for (const tris of groups.values()) {
+        if (tris.length < 20) continue   // screws, slivers
+        const c = new V(), t = new V(), lo = new V(Infinity, Infinity, Infinity), hi = new V(-Infinity, -Infinity, -Infinity)
+        for (const i of tris) { t.fromBufferAttribute(pos, idx ? idx.getX(i) : i).applyMatrix4(m.matrixWorld); c.add(t); lo.min(t); hi.max(t) }
+        mine.push({ mesh: m, tris, c: c.divideScalar(tris.length), lo, hi })
+      }
+      // a piece inside another's box is part of the same button (the wheel is a tyre round a core): merge them
+      const inside = (A, B) => A.c.x >= B.lo.x && A.c.x <= B.hi.x && A.c.y >= B.lo.y && A.c.y <= B.hi.y && A.c.z >= B.lo.z && A.c.z <= B.hi.z
+      for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
+        if (!inside(mine[i], mine[j]) && !inside(mine[j], mine[i])) continue
+        const A = mine[i], B = mine.splice(j, 1)[0], na = A.tris.length, nb = B.tris.length
+        A.c.multiplyScalar(na).addScaledVector(B.c, nb).divideScalar(na + nb); A.lo.min(B.lo); A.hi.max(B.hi); A.tris = A.tris.concat(B.tris); j = i
+      }
+      out.push(...mine)
+    }
+    return out
+  }
+  function findAnchors({ scene, camera }, bottom) {
     const L = store()?.deviceLayout, V = camera.position.constructor
     if (!L?.length) return null
     const meshes = []
@@ -396,25 +434,112 @@
     const dir = camera.getWorldDirection(new V()), tgt = camera.position.clone().addScaledVector(dir, ctr.clone().sub(camera.position).dot(dir))
     tgt.x = ctr.x   // aim down the model's middle, so the wheel's ray lands on the wheel
     const a = new V(), b = new V(), c = new V(), e1 = new V(), e2 = new V(), q = new V(), s = new V()
-    // ponytail: brute-force ray/triangle over every mesh (~150 ms for 280k tris, once per scene); per-mesh bounds test if it lags
-    const hit = (o, d) => {
-      let best = Infinity, bm = null
-      for (const m of meshes) {
+    // ponytail: brute-force ray/triangle (~150 ms for 280k tris, once per scene); per-mesh bounds test if it lags
+    const hit = (o, d, far, list = meshes.map(mesh => ({ mesh }))) => {
+      let best = far ? -Infinity : Infinity, bm = null; const bn = new V()
+      for (const { mesh: m, tris } of list) {
         const pos = m.geometry.attributes.position, idx = m.geometry.index, cnt = idx ? idx.count : pos.count, M = m.matrixWorld
-        for (let i = 0; i < cnt; i += 3) {
-          a.fromBufferAttribute(pos, idx ? idx.getX(i) : i).applyMatrix4(M)
-          b.fromBufferAttribute(pos, idx ? idx.getX(i + 1) : i + 1).applyMatrix4(M)
-          c.fromBufferAttribute(pos, idx ? idx.getX(i + 2) : i + 2).applyMatrix4(M)
+        const at = i => idx ? idx.getX(i) : i
+        for (let k = 0, N = tris ? tris.length : cnt / 3; k < N; k++) {
+          const i = tris ? tris[k] : k * 3
+          a.fromBufferAttribute(pos, at(i)).applyMatrix4(M); b.fromBufferAttribute(pos, at(i + 1)).applyMatrix4(M); c.fromBufferAttribute(pos, at(i + 2)).applyMatrix4(M)
           e1.subVectors(b, a); e2.subVectors(c, a); p.crossVectors(d, e2)
           const det = e1.dot(p); if (Math.abs(det) < 1e-12) continue
           s.subVectors(o, a); const u = s.dot(p) / det; if (u < 0 || u > 1) continue
           q.crossVectors(s, e1); const v = d.dot(q) / det; if (v < 0 || u + v > 1) continue
-          const t = e2.dot(q) / det; if (t > 1e-6 && t < best) { best = t; bm = m }
+          const t = e2.dot(q) / det; if (t > 1e-6 && (far ? t > best : t < best)) { best = t; bm = m; bn.crossVectors(e1, e2) }
         }
       }
-      return bm && { mesh: bm, local: bm.worldToLocal(o.clone().addScaledVector(d, best)) }
+      if (!bm) return null
+      const w = o.clone().addScaledVector(d, best), local = bm.worldToLocal(w.clone())
+      if ((bn.dot(d) > 0) !== far) bn.negate()   // outward: back toward the ray's start (near side) or on along it (far side)
+      return { mesh: bm, local, normal: bm.worldToLocal(w.clone().add(bn.normalize())).sub(local), y: w.y }
     }
-    return L.map(it => { const o = new V(it.x, it.y, it.z); return hit(o, tgt.clone().sub(o).normalize()) })
+    const spot = it => new V(it.x, it.y, it.z)
+    const pieces = keyPieces(meshes, V), dirTo = v => v.clone().sub(ctr).normalize()
+    const mk = (pc, w, nrm) => { const local = pc.mesh.worldToLocal(w.clone()); return { mesh: pc.mesh, local, normal: pc.mesh.worldToLocal(w.clone().add(nrm)).sub(local), y: w.y, w } }
+    // the point of piece pc seen from o: where the ray to its centre meets it, or (a curved piece the ray slips past) its
+    // vertex nearest o, facing o
+    const onPiece = (o, pc) => {
+      const h = hit(o, pc.c.clone().sub(o).normalize(), false, [pc])
+      if (h) return { ...h, w: pc.mesh.localToWorld(h.local.clone()) }
+      const pos = pc.mesh.geometry.attributes.position, idx = pc.mesh.geometry.index, t = new V(); let bd = Infinity, bw = null
+      for (const i of pc.tris) for (let k = 0; k < 3; k++) {
+        t.fromBufferAttribute(pos, idx ? idx.getX(i + k) : i + k).applyMatrix4(pc.mesh.matrixWorld)
+        const dd = t.distanceTo(o); if (dd < bd) { bd = dd; bw = t.clone() }
+      }
+      return mk(pc, bw, o.clone().sub(bw).normalize())
+    }
+    // buttons -> pieces by direction from the model's centre (the camera spot faces its button; plain distance can't tell,
+    // the spots are ~7x farther out than the buttons are apart). Buttons the layout puts on one model part (Forward/Back:
+    // the side keys) share a piece; parts get distinct pieces, the assignment aligning best overall (tried exhaustively)
+    const al = (v, it) => dirTo(v).dot(dirTo(spot(it))), parts = new Map()
+    L.forEach((it, i) => { if (!bottom[i]) { const k = it.modelName || i; parts.set(k, [...(parts.get(k) || []), i]) } })
+    const groups = [...parts.values()], score = (g, pc) => g.reduce((t, i) => t + al(pc.c, L[i]), 0) / g.length
+    let best = -Infinity, bestPick = []
+    // ponytail: exhaustive, (pieces+1)^parts tries: ~2400 for 4 parts on 6 pieces; Hungarian if a model ever has 8+ parts
+    const tryAll = (g, taken, sum, picked) => {
+      if (g === groups.length) { if (sum > best) { best = sum; bestPick = [...picked] } return }
+      pieces.forEach((pc, j) => { if (!taken.has(j)) { taken.add(j); picked.push(pc); tryAll(g + 1, taken, sum + score(groups[g], pc), picked); picked.pop(); taken.delete(j) } })
+      picked.push(null); tryAll(g + 1, taken, sum - 1, picked); picked.pop()   // no piece fits (or too few): ray fallback
+    }
+    tryAll(0, new Set(), 0, [])
+    const byPiece = new Map(groups.map((g, k) => [bestPick[k], g]).filter(([pc]) => pc))
+    // one piece for several buttons (the side keys are one strip): split its triangles between them, first by which way
+    // from the piece's middle each lies, then a few k-means rounds so the cut falls in the gap between the keys; each
+    // button aims at the middle of its part as its camera spot sees it (faces weighted by their area seen from there:
+    // the cap counts, side walls and the stem inside the shell barely, however finely they are meshed)
+    const pick = new Map(), tv = new V()
+    byPiece.forEach((is, pc) => {
+      const pos = pc.mesh.geometry.attributes.position, idx = pc.mesh.geometry.index, at = i => idx ? idx.getX(i) : i, M = pc.mesh.matrixWorld
+      const T = pc.tris.map(t => {
+        a.fromBufferAttribute(pos, at(t)).applyMatrix4(M); b.fromBufferAttribute(pos, at(t + 1)).applyMatrix4(M); c.fromBufferAttribute(pos, at(t + 2)).applyMatrix4(M)
+        return { t, c: a.clone().add(b).add(c).divideScalar(3), n: e1.subVectors(b, a).cross(e2.subVectors(c, a)).clone() }
+      })
+      const way = i => spot(L[i]).sub(pc.c).normalize()
+      let own = T.map(x => is.reduce((b, i) => tv.copy(x.c).sub(pc.c).dot(way(i)) > tv.copy(x.c).sub(pc.c).dot(way(b)) ? i : b))
+      for (let r = 0; r < 8 && is.length > 1; r++) {
+        const mean = new Map(is.map(i => [i, [new V(), 0]]))
+        T.forEach((x, k) => { const m = mean.get(own[k]); m[0].add(x.c); m[1]++ })
+        mean.forEach(m => m[1] && m[0].divideScalar(m[1]))
+        own = T.map(x => is.reduce((b, i) => x.c.distanceTo(mean.get(i)[0]) < x.c.distanceTo(mean.get(b)[0]) ? i : b))
+      }
+      // the caps stick out of the shell: on a shared piece only faces in its outer part along its outward way count (the
+      // side strip's base plate under the shell faces out too; a single key's way is slanted, its cap is all of it)
+      // ponytail: "outer" = top 35% of the piece's depth along that way, holds for the X5's side strip; tune per model
+      const out = is.reduce((v, i) => v.add(way(i)), new V()).normalize(), dep = T.map(x => tv.copy(x.c).sub(pc.c).dot(out))
+      const dMax = Math.max(...dep), dMin = Math.min(...dep), cut = is.length > 1 ? dMax - (dMax - dMin) * .35 : -Infinity
+      is.forEach(i => {
+        const o = spot(L[i]), tris = [], cen = new V(); let sw = 0
+        T.forEach((x, k) => {
+          if (own[k] !== i) return
+          tris.push(x.t)
+          const w = x.n.dot(tv.copy(o).sub(x.c).normalize()); if (w > 0 && dep[k] >= cut) { cen.addScaledVector(x.c, w); sw += w }
+        })
+        if (sw) pick.set(i, onPiece(o, { mesh: pc.mesh, tris, c: cen.divideScalar(sw) }))
+      })
+    })
+    // the bottom button: of the pieces left under the model's centre, the one with most triangles (round, where the slide
+    // switch beside it is flat); its lowest point, facing down
+    // ponytail: "most triangles = the round button" holds for the X5; a layout hint would be better if the app ever gives one
+    L.forEach((it, i) => {
+      if (!bottom[i]) return
+      const pc = pieces.filter(pc => !byPiece.has(pc) && pc.c.y < ctr.y).sort((x, y) => y.tris.length - x.tris.length)[0]
+      if (!pc) return
+      const pos = pc.mesh.geometry.attributes.position, idx = pc.mesh.geometry.index, t = new V(); let bw = null
+      for (const k of pc.tris) for (let m = 0; m < 3; m++) { t.fromBufferAttribute(pos, idx ? idx.getX(k + m) : k + m).applyMatrix4(pc.mesh.matrixWorld); if (!bw || t.y < bw.y) bw = t.clone() }
+      pick.set(i, mk(pc, bw, new V(0, -1, 0)))
+    })
+    const res = L.map((it, i) => {
+      if (pick.has(i)) return pick.get(i)
+      const o = spot(it), d = tgt.clone().sub(o).normalize(), near = hit(o, d, false)
+      // no piece: the bottom button's spot looks down through the shell, so of the ray's two crossings take the lower one
+      // ponytail: picked by the card's label (/^bottom|底/), a layout flag would be better if the app ever gives one
+      const f = bottom[i] && near && hit(o, d, true)
+      return f && f.y < near.y ? f : near
+    })
+    res.meshes = meshes
+    return res
   }
   const NS = 'http://www.w3.org/2000/svg'
   const leads = document.createElementNS(NS, 'svg'); leads.id = 'aula-mod-leads'
@@ -424,7 +549,7 @@
     const root = document.querySelector('.key-set-content'), mc = root?.querySelector('.ModelCanvas'), canvas = mc?.querySelector('canvas')
     const cards = root ? [...root.querySelectorAll('.top-tab-item')] : []
     const view = S.enabled && canvas && root.querySelector('.is-show') && viewOf(canvas)
-    if (view && !anchorsOf.has(view.scene)) anchorsOf.set(view.scene, findAnchors(view))   // null = no layout yet: retried below
+    if (view && !anchorsOf.has(view.scene)) anchorsOf.set(view.scene, findAnchors(view, cards.map(c => /^\s*(bottom|底)/i.test(c.textContent))))   // null = no layout yet: retried below
     const anchors = view && anchorsOf.get(view.scene)
     const on = !!(anchors && anchors.length === cards.length && anchors.every(Boolean))
     if (view && !anchors) anchorsOf.delete(view.scene)
@@ -439,10 +564,21 @@
     const base = root.getBoundingClientRect(), cr = canvas.getBoundingClientRect(), z = parseFloat(getComputedStyle(mc).getPropertyValue('--z')) || 1
     const ix = cr.width * (z - 1) / (2 * z), iy = cr.height * (z - 1) / (2 * z)
     const R = { l: cr.left + ix - base.left, t: cr.top + iy - base.top, r: cr.right - ix - base.left, b: cr.bottom - iy - base.top }
-    const pts = anchors.map(({ mesh, local }, i) => {
-      const w = mesh.localToWorld(local.clone()).project(view.camera)
-      return { i, x: cr.left - base.left + (w.x + 1) / 2 * cr.width, y: cr.top - base.top + (1 - w.y) / 2 * cr.height }
+    const scr = w => [cr.left - base.left + (w.x + 1) / 2 * cr.width, cr.top - base.top + (1 - w.y) / 2 * cr.height]
+    const pts = anchors.map(({ mesh, local, normal }, i) => {
+      const w = mesh.localToWorld(local.clone()), n = mesh.localToWorld(local.clone().add(normal)).sub(w)
+      const hid = n.dot(view.camera.position.clone().sub(w)) < 0, [x, y] = scr(w.project(view.camera))
+      return { i, x, y, hid }
     })
+    // the model's outline on screen (its meshes' boxes): the level runs stop at it instead of crossing the mouse
+    const box = { l: Infinity, r: -Infinity }, cv = new view.camera.position.constructor()
+    for (const m of anchors.meshes) {
+      const bb = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox)
+      for (let k = 0; k < 8; k++) {
+        const [x] = scr(cv.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(view.camera))
+        box.l = Math.min(box.l, x); box.r = Math.max(box.r, x)
+      }
+    }
     // cards stay put: first half of the buttons (main) in a left column, the rest (side) in a right one, each centred;
     // only the leader lines follow the model
     const half = Math.ceil(pts.length / 2), pad = 14, gap = 8
@@ -458,10 +594,10 @@
         const el = cards[p.i], w = el.offsetWidth, x = left ? R.l + pad : R.r - pad - w
         el.style.setProperty('--fx', x + 'px'); el.style.setProperty('--fy', y + 'px')
         const ex = left ? x + w : x, ey = y + hs[k] / 2, g = leads.children[p.i]
-        g.classList.toggle('on', el.classList.contains('active-key')); g.classList.toggle('hover', el.matches(':hover'))
-        // run level from the card, then turn at 45° into the button: level runs at different heights never cross,
-        // and the slanted ends stay short instead of fanning across the model
-        const dir = left ? 1 : -1, bx = dir * (p.x - ex) > 14 + Math.abs(p.y - ey) ? p.x - dir * Math.abs(p.y - ey) : ex + dir * 14
+        g.classList.toggle('on', el.classList.contains('active-key')); g.classList.toggle('hover', el.matches(':hover')); g.classList.toggle('hid', p.hid)
+        // run level from the card to just outside the model (level runs at different heights never cross), then straight
+        // into the button; the cards are ordered by their buttons' height, so the short slanted ends don't cross either
+        const bx = left ? Math.min(p.x, Math.max(ex + 14, box.l - 12)) : Math.max(p.x, Math.min(ex - 14, box.r + 12))
         g.firstChild.setAttribute('d', `M${ex} ${ey}H${bx}L${p.x} ${p.y}`)
         g.lastChild.setAttribute('cx', p.x); g.lastChild.setAttribute('cy', p.y)
         y += hs[k] + gap
@@ -845,7 +981,10 @@
     const side = mouse ? nav.filter(t => t.ic !== 'macro').map(t => t.ic === 'keys' && cur?.ic === 'macro' ? { ...t, on: true } : t) : nav
     const dis = name ? '' : 'disabled', upd = S.enabled && update()
     const batBar = (b, cls = 'mh-bat') => `<span class="${cls} ${b.pct <= 20 ? 'low' : ''}" style="--lvl:${b.pct}%"></span>`
-    const connLine = wired ? T('usb') : bat ? `${bat.pct}% · ${esc(conn)}` : esc(conn)
+    // on a cable: the level the app shows (fresh), else the last one read, marked ≈ with its age (the sidebar has no room for it)
+    const fresh = bat && Date.now() - bat.t < 120000, wiredPct = wired && bat ? ` · ${fresh ? '' : '≈'}${bat.pct}%` : ''
+    const wiredBat = wiredPct && wiredPct + (fresh ? '' : ` · ${ago(bat.t)}`)
+    const connLine = wired ? T('usb') + wiredPct : bat ? `${bat.pct}% · ${esc(conn)}` : esc(conn)
 
     setHtml(shell, `
       <aside class="mh-side">
@@ -895,7 +1034,7 @@
               <circle class="comet" cx="50" cy="50" r="45"/><g class="cap"><circle class="halo" cx="95" cy="50" r="5"/><circle cx="95" cy="50" r="3.2"/></g></svg>
               <div class="mh-ring-m">${wired ? '' : '<i class="rip"></i><i class="rip"></i>'}${img ? `<img src="${esc(img)}" alt="">` : svg('mouse')}</div></div>
             <div class="mh-stxt">${wired ? `<div class="mh-num">${svg('plug')}</div>` : '<div class="mh-num"><span class="mh-cnt"></span><small>%</small></div>'}
-              <b>${esc(name)}</b><small class="mh-st"><i class="mh-live"></i><span class="mh-ok">${wired ? `${T('usb')} · ${T('noBatt')}`
+              <b>${esc(name)}</b><small class="mh-st"><i class="mh-live"></i><span class="mh-ok">${wired ? (wiredBat ? T('usb') + wiredBat : `${T('usb')} · ${T('noBatt')}`)
                 : bat ? `${esc(conn)} · ${m === 'page' ? batWhen : '≈ ' + batWhen}` : T('noBat')}</span><span class="mh-chg">${T('charging')}</span></small></div>
           </div>`
           : `<p class="mh-empty">${T('noDevice')}</p>`}</div></section>`)

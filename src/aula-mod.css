@@ -397,6 +397,11 @@ html[data-mod] .setting-item-content .theme-item .active-theme .use-btn { backgr
 html[data-mod] .setting-item-content :is(.general-setting, .network-setting, .feedback-setting) { display: flex; flex-direction: column; gap: 8px; padding: 0 !important; background: none !important; }
 html[data-mod] .setting-item-content .setting-row { min-height: 60px; height: auto !important; margin: 0 !important; padding: 12px 16px !important; box-sizing: border-box; gap: 16px;
   background: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius); backdrop-filter: blur(var(--m-blur)); font-size: 14px; color: var(--m-text) !important; }
+/* the blur makes each row its own stacking context: an open dropdown (aula-select) would sit under the rows after it */
+html[data-mod] .setting-item-content .setting-row:has(.aula-select .opening) { position: relative; z-index: 2; }
+/* its list is var(--bg), see-through here, and its own blur can't reach past the row: give it a solid panel */
+html[data-mod] .aula-select .aula-select-content { background: var(--m-surface-solid) !important; }
+html[data-mod] .aula-select .aula-select-content.opening { box-shadow: 0 0 0 1px var(--m-border), 0 10px 24px rgba(0,0,0,.25) !important; }
 /* About: a centred card */
 html[data-mod] .setting-item-content .about-container { width: auto !important; height: auto !important; margin: 0 auto !important; padding: 36px 56px !important; gap: 8px; justify-content: center;
   background: var(--m-surface); border: 1px solid var(--m-border); border-radius: calc(var(--m-radius) * 1.5); backdrop-filter: blur(var(--m-blur)); }
@@ -683,6 +688,9 @@ html[data-mod] .key-set-content[data-mod-float] .top-tab-item.active-key { borde
 #aula-mod-leads circle { r: 4px; fill: var(--m-text); stroke: rgba(0,0,0,.6); stroke-width: 2; }
 #aula-mod-leads g.on { stroke: var(--m-accent); stroke-width: 2; }
 #aula-mod-leads g.on circle { r: 5px; fill: var(--m-accent); stroke: var(--m-on-accent); }
+/* a button on the side turned away from the camera: dashed line, hollow node */
+#aula-mod-leads g.hid { stroke-dasharray: 4 3; opacity: .6; }
+#aula-mod-leads g.hid circle { fill: color-mix(in srgb, var(--m-surface-solid) 70%, transparent); stroke: inherit; stroke-width: 1.5; }
 /* Special's two-column grid: the note takes a row of its own on top */
 html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.special-item-header):has(> .aula-mod-note) { grid-template-rows: auto repeat(3, auto); }
 html[data-mod] [data-mod-float]:not([data-mod-kb]) .menu-content:has(.special-item-header) > .aula-mod-note { grid-row: 1; }
