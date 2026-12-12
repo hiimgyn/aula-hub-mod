@@ -62,7 +62,8 @@ Giao diện mới cho **Aula Hub** (phần mềm của chuột/bàn phím AULA):
 ### Trình cài đặt làm gì
 
 - Sao lưu `resources\app.asar` gốc thành `app.asar.aula-mod-backup` (lần cài đầu).
-- Thêm vào `app.asar` các file `aula-mod.css`, `aula-mod.js`, phông chữ, cùng một thẻ `<link>`/`<script>` trong `index.html`. Không sửa file nào khác.
+- Thêm vào `app.asar` các file `aula-mod.css`, `aula-mod.js`, phông chữ, cùng một khối có đánh dấu ở cuối `dist-electron/preload.mjs` để nạp chúng vào cửa sổ app. Không sửa file nào khác.
+- Không mất khi Aula Hub tự vá trong app (hot update, từ 2.9.7): bản vá thay các trang của app nhưng không đụng tới preload, nên mod vẫn chạy. Cài lại/cập nhật hẳn Aula Hub thì mod vẫn mất: chạy lại installer.
 - Sau khi ghi, kiểm tra lại toàn bộ file còn lại của app vẫn **giống hệt từng byte** so với bản gốc.
 - Không cài nếu bản Aula Hub bật kiểm tra toàn vẹn `app.asar` (mod sẽ làm app không chạy).
 

@@ -1,7 +1,10 @@
 // AULA Hub Mod installer. C# 5 / .NET Framework 4 (csc.exe ships with Windows).
 // Changes only these entries inside resources\app.asar:
-//   dist/index.html  (+ one marked <link>/<script> block before </head>)
-//   dist/aula-mod*   (added: css, js, bundled fonts and their licenses)
+//   dist-electron/preload.mjs  (+ one marked block at the end that puts the mod into the app window)
+//   dist/aula-mod*             (added: css, js, bundled fonts and their licenses)
+//   dist/index.html            (only to remove the <link>/<script> block older versions of the mod put there)
+// Why the preload: the app's hot updates (Aula Hub 2.9.7+) serve dist/ from %APPDATA%\aula-hub\hot-update, so a
+// patched dist/index.html is skipped; the preload stays in app.asar and runs for every page.
 // Every other file is verified byte-identical before the new archive is swapped in.
 // CLI: AulaHubMod-Setup.exe [/install | /uninstall] [/path="C:\...\Aula Hub"]  (no args = GUI)
 using System;
@@ -142,8 +145,36 @@ class Asar
 
 static class Mod
 {
-    const string MarkStart = "<!-- aula-mod -->";
-    const string Block = "<!-- aula-mod -->\n<link rel=\"stylesheet\" href=\"./aula-mod.css\">\n<script src=\"./aula-mod.js\"></script>\n<!-- /aula-mod -->\n";
+    const string MarkStart = "<!-- aula-mod -->";   // old (index.html) block, only removed now
+    const string Preload = "dist-electron/preload.mjs";
+    const string PreStart = "// aula-mod\n", PreEnd = "// /aula-mod\n";
+    // Reads the mod from app.asar (Electron's fs reads inside it) and adds it to the page once <body> starts: after the
+    // app's own <link>s, so the mod's CSS wins; before the app's module script runs, so there is no stock first paint.
+    // The page is aula://dist/ (hot-update folder or app.asar), where ./aula-mod-font-* may not exist: fonts go inline.
+    static readonly string PreBlock = PreStart +
+@"import { readFileSync as __amRead } from ""node:fs"";
+import { fileURLToPath as __amPath } from ""node:url"";
+(() => {
+  if (!/^(aula:\/\/dist\/index\.html|file:.*\/dist\/index\.html)([?#]|$)/.test(location.href)) return;
+  const dir = __amPath(new URL(""../dist/"", import.meta.url)), rd = (f, enc) => __amRead(dir + f, enc);
+  let css, js;
+  try {
+    css = rd(""aula-mod.css"", ""utf8"").replace(/url\(\.\/(aula-mod-font-[\w.-]+?\.woff2)\)/g, (m, f) => ""url(data:font/woff2;base64,"" + rd(f).toString(""base64"") + "")"");
+    js = rd(""aula-mod.js"", ""utf8"");
+  } catch (e) { console.error(""[aula-mod]"", e); return; }
+  let done = false;
+  const put = () => {
+    if (done || !document.body) return;
+    done = true; o.disconnect();
+    const st = document.createElement(""style""), sc = document.createElement(""script"");
+    st.id = ""aula-mod-css""; st.textContent = css; sc.textContent = js;
+    document.head.append(st, sc);
+  };
+  const o = new MutationObserver(put);
+  o.observe(document, { childList: true, subtree: true });
+  addEventListener(""DOMContentLoaded"", put);
+})();
+".Replace("\r\n", "\n") + PreEnd;
     // every embedded resource is a mod file served from dist/ (css, js, bundled fonts); all are named aula-mod*
     static readonly string[] ModFiles = Assembly.GetExecutingAssembly().GetManifestResourceNames().Select(n => "dist/" + n).ToArray();
     static bool IsMod(string path) { return path.StartsWith("dist/aula-mod"); }
@@ -171,7 +202,7 @@ static class Mod
         return c.FirstOrDefault(IsInstall);
     }
 
-    // is the mod in this install? reads only the archive header and index.html, not the whole archive
+    // is the mod in this install? reads only the archive header, the preload and index.html, not the whole archive
     public static bool Installed(string dir)
     {
         using (var f = File.OpenRead(Path.Combine(dir, "resources", "app.asar")))
@@ -181,9 +212,8 @@ static class Mod
             f.Position = 12; int len = r.ReadInt32();
             var h = (Dictionary<string, object>)Asar.Json().DeserializeObject(Encoding.UTF8.GetString(r.ReadBytes(len)));
             Func<Dictionary<string, object>, string, Dictionary<string, object>> sub = (d, n) => (Dictionary<string, object>)((Dictionary<string, object>)d["files"])[n];
-            var e = sub(sub(h, "dist"), "index.html");
-            f.Position = 8 + headerSize + long.Parse((string)e["offset"]);
-            return Encoding.UTF8.GetString(r.ReadBytes(Convert.ToInt32(e["size"]))).Contains(MarkStart);
+            Func<Dictionary<string, object>, string> text = e => { f.Position = 8 + headerSize + long.Parse((string)e["offset"]); return Encoding.UTF8.GetString(r.ReadBytes(Convert.ToInt32(e["size"]))); };
+            return text(sub(sub(h, "dist-electron"), "preload.mjs")).Contains(PreStart) || text(sub(sub(h, "dist"), "index.html")).Contains(MarkStart);
         }
     }
 
@@ -236,32 +266,29 @@ static class Mod
         Log("Đọc " + asarPath);
         var before = Asar.Load(asarPath);
         var beforeFiles = before.Files();
-        if (!beforeFiles.ContainsKey("dist/index.html")) throw new Exception("app.asar không có dist/index.html — cấu trúc lạ, dừng lại.");
+        if (!beforeFiles.ContainsKey("dist/index.html") || !beforeFiles.ContainsKey(Preload)) throw new Exception("app.asar không có dist/index.html hoặc " + Preload + " — cấu trúc lạ, dừng lại.");
         string html = Encoding.UTF8.GetString(before.Read(beforeFiles["dist/index.html"]));
-        bool modded = html.Contains(MarkStart);
+        string pre = Encoding.UTF8.GetString(before.Read(beforeFiles[Preload]));
+        bool modded = html.Contains(MarkStart) || pre.Contains(PreStart);
 
         if (!install && !modded) { Log("Mod chưa được cài, không có gì để gỡ."); return; }
 
         // strip any existing block (re-install / uninstall), then add a fresh one for install
         if (modded)
         {
-            int a = html.IndexOf(MarkStart), z = html.IndexOf("<!-- /aula-mod -->\n", a);
-            html = html.Remove(a, z + "<!-- /aula-mod -->\n".Length - a);
+            int a = html.IndexOf(MarkStart);
+            if (a >= 0) { int z = html.IndexOf("<!-- /aula-mod -->\n", a); html = html.Remove(a, z + "<!-- /aula-mod -->\n".Length - a); }
+            a = pre.IndexOf(PreStart);
+            if (a >= 0) { int z = pre.IndexOf(PreEnd, a); pre = pre.Remove(a, z + PreEnd.Length - a); }
         }
         else
         {
             Log("Sao lưu bản gốc -> " + Path.GetFileName(backup));
             File.Copy(asarPath, backup, true);
         }
-        if (install)
-        {
-            // in <head>, after the app's own styles: the mod's CSS wins and is in place before the first paint
-            int head = html.IndexOf("</head>");
-            if (head < 0) throw new Exception("index.html không có </head>.");
-            html = html.Insert(head, Block);
-        }
+        if (install) pre = pre.TrimEnd('\n') + "\n" + PreBlock;   // imports in an ES module are hoisted: the end is fine
 
-        var overrides = new Dictionary<string, byte[]> { { "dist/index.html", Encoding.UTF8.GetBytes(html) } };
+        var overrides = new Dictionary<string, byte[]> { { "dist/index.html", Encoding.UTF8.GetBytes(html) }, { Preload, Encoding.UTF8.GetBytes(pre) } };
         var removals = new List<string>();
         if (install) foreach (var f in ModFiles) overrides[f] = Res(f.Substring("dist/".Length));
         // uninstall, or files an older version added that this one no longer ships
@@ -271,14 +298,14 @@ static class Mod
         var src = Asar.Load(asarPath); // fresh copy: Build mutates the header
         File.WriteAllBytes(tmp, src.Build(overrides, removals));
 
-        // ---- verify: everything except index.html + mod files is byte-identical ----
+        // ---- verify: everything except index.html, the preload and mod files is byte-identical ----
         var after = Asar.Load(tmp);
         var afterFiles = after.Files();
         int same = 0;
         using (var sha = SHA256.Create())
             foreach (var kv in beforeFiles)
             {
-                if (kv.Key == "dist/index.html" || IsMod(kv.Key)) continue;
+                if (kv.Key == "dist/index.html" || kv.Key == Preload || IsMod(kv.Key)) continue;
                 Dictionary<string, object> e;
                 if (!afterFiles.TryGetValue(kv.Key, out e) ||
                     Asar.Hex(sha.ComputeHash(before.Read(kv.Value))) != Asar.Hex(sha.ComputeHash(after.Read(e))))
@@ -289,7 +316,8 @@ static class Mod
                 same++;
             }
         string newHtml = Encoding.UTF8.GetString(after.Read(afterFiles["dist/index.html"]));
-        if (newHtml.Contains(MarkStart) != install) { File.Delete(tmp); throw new Exception("Kiểm tra index.html thất bại — không thay đổi gì."); }
+        string newPre = Encoding.UTF8.GetString(after.Read(afterFiles[Preload]));
+        if (newHtml.Contains(MarkStart) || newPre.Contains(PreStart) != install) { File.Delete(tmp); throw new Exception("Kiểm tra index.html/preload thất bại — không thay đổi gì."); }
         Log("Đã xác minh " + same + " tệp gốc (gồm toàn bộ backend/driver) giống hệt từng byte.");
 
         File.Delete(asarPath);

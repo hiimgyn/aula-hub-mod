@@ -62,7 +62,8 @@ A new interface for **Aula Hub** (the software for AULA mice and keyboards): a m
 ### What the installer does
 
 - Backs up the original `resources\app.asar` as `app.asar.aula-mod-backup` (on first install).
-- Adds `aula-mod.css`, `aula-mod.js` and the fonts to `app.asar`, plus one `<link>`/`<script>` tag in `index.html`. No other file is changed.
+- Adds `aula-mod.css`, `aula-mod.js` and the fonts to `app.asar`, plus one marked block at the end of `dist-electron/preload.mjs` that loads them into the app window. No other file is changed.
+- Survives Aula Hub's in-app patches (hot updates, 2.9.7+): they replace the app's pages but not the preload, so the mod keeps loading. A full Aula Hub reinstall/update still removes it: run the installer again.
 - After writing, verifies that every other file of the app is still **byte-for-byte identical** to the original.
 - Refuses to install if the Aula Hub build enforces `app.asar` integrity checks (the mod would stop the app from starting).
 
