@@ -20,7 +20,7 @@ $fonts = Get-ChildItem "$PSScriptRoot\src\fonts\*.woff2" | ForEach-Object { "/re
 $fonts += Get-ChildItem "$PSScriptRoot\src\fonts\licenses\*.txt" | ForEach-Object { "/resource:$($_.FullName),aula-mod-font-license-$($_.Name)" }
 & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 `
   /out:"$PSScriptRoot\dist\AulaHubMod-Setup.exe" `
-  /win32manifest:"$PSScriptRoot\installer\app.manifest" `
+  /win32manifest:"$PSScriptRoot\installer\app.manifest" /win32icon:"$PSScriptRoot\installer\app.ico" `
   /resource:"$PSScriptRoot\src\aula-mod.css,aula-mod.css" `
   /resource:"$PSScriptRoot\dist\obj\aula-mod.js,aula-mod.js" `
   @fonts `

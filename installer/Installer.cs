@@ -246,32 +246,32 @@ import { fileURLToPath as __amPath } from ""node:url"";
     {
         var ps = Process.GetProcessesByName("Aula Hub");
         if (ps.Length == 0) return;
-        Log("Đang đóng Aula Hub...");
+        Log(L.T("Closing Aula Hub...", "Đang đóng Aula Hub..."));
         foreach (var p in ps) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
         System.Threading.Thread.Sleep(1000);
     }
 
     public static void Run(string dir, bool install)
     {
-        if (!IsInstall(dir)) throw new Exception("Không tìm thấy Aula Hub tại: " + dir);
+        if (!IsInstall(dir)) throw new Exception(L.T("Aula Hub not found at: ", "Không tìm thấy Aula Hub tại: ") + dir);
         string exe = Path.Combine(dir, "Aula Hub.exe");
         string asarPath = Path.Combine(dir, "resources", "app.asar");
         string backup = asarPath + ".aula-mod-backup";
         string tmp = asarPath + ".aula-mod-tmp";
 
         if (install && IntegrityFuseOn(exe))
-            throw new Exception("Phiên bản Aula Hub này bật kiểm tra toàn vẹn app.asar. Mod sẽ làm app không chạy, nên không cài.");
+            throw new Exception(L.T("This Aula Hub version checks the integrity of app.asar: the mod would stop the app from starting, so it was not installed.", "Phiên bản Aula Hub này bật kiểm tra toàn vẹn app.asar. Mod sẽ làm app không chạy, nên không cài."));
 
         CloseApp();
-        Log("Đọc " + asarPath);
+        Log(L.T("Reading ", "Đọc ") + asarPath);
         var before = Asar.Load(asarPath);
         var beforeFiles = before.Files();
-        if (!beforeFiles.ContainsKey("dist/index.html") || !beforeFiles.ContainsKey(Preload)) throw new Exception("app.asar không có dist/index.html hoặc " + Preload + " — cấu trúc lạ, dừng lại.");
+        if (!beforeFiles.ContainsKey("dist/index.html") || !beforeFiles.ContainsKey(Preload)) throw new Exception(L.T("app.asar has no dist/index.html or " + Preload + " — unexpected layout, stopping.", "app.asar không có dist/index.html hoặc " + Preload + " — cấu trúc lạ, dừng lại."));
         string html = Encoding.UTF8.GetString(before.Read(beforeFiles["dist/index.html"]));
         string pre = Encoding.UTF8.GetString(before.Read(beforeFiles[Preload]));
         bool modded = html.Contains(MarkStart) || pre.Contains(PreStart);
 
-        if (!install && !modded) { Log("Mod chưa được cài, không có gì để gỡ."); return; }
+        if (!install && !modded) { Log(L.T("The mod is not installed, nothing to remove.", "Mod chưa được cài, không có gì để gỡ.")); return; }
 
         // strip any existing block (re-install / uninstall), then add a fresh one for install
         if (modded)
@@ -283,7 +283,7 @@ import { fileURLToPath as __amPath } from ""node:url"";
         }
         else
         {
-            Log("Sao lưu bản gốc -> " + Path.GetFileName(backup));
+            Log(L.T("Backing up the original -> ", "Sao lưu bản gốc -> ") + Path.GetFileName(backup));
             File.Copy(asarPath, backup, true);
         }
         if (install) pre = pre.TrimEnd('\n') + "\n" + PreBlock;   // imports in an ES module are hoisted: the end is fine
@@ -294,7 +294,7 @@ import { fileURLToPath as __amPath } from ""node:url"";
         // uninstall, or files an older version added that this one no longer ships
         foreach (var f in beforeFiles.Keys) if (IsMod(f) && !(install && ModFiles.Contains(f))) removals.Add(f);
 
-        Log("Ghi app.asar mới...");
+        Log(L.T("Writing the new app.asar...", "Ghi app.asar mới..."));
         var src = Asar.Load(asarPath); // fresh copy: Build mutates the header
         File.WriteAllBytes(tmp, src.Build(overrides, removals));
 
@@ -311,23 +311,30 @@ import { fileURLToPath as __amPath } from ""node:url"";
                     Asar.Hex(sha.ComputeHash(before.Read(kv.Value))) != Asar.Hex(sha.ComputeHash(after.Read(e))))
                 {
                     File.Delete(tmp);
-                    throw new Exception("Kiểm tra thất bại ở " + kv.Key + " — không thay đổi gì.");
+                    throw new Exception(L.T("Check failed at " + kv.Key + " — nothing was changed.", "Kiểm tra thất bại ở " + kv.Key + " — không thay đổi gì."));
                 }
                 same++;
             }
         string newHtml = Encoding.UTF8.GetString(after.Read(afterFiles["dist/index.html"]));
         string newPre = Encoding.UTF8.GetString(after.Read(afterFiles[Preload]));
-        if (newHtml.Contains(MarkStart) || newPre.Contains(PreStart) != install) { File.Delete(tmp); throw new Exception("Kiểm tra index.html/preload thất bại — không thay đổi gì."); }
-        Log("Đã xác minh " + same + " tệp gốc (gồm toàn bộ backend/driver) giống hệt từng byte.");
+        if (newHtml.Contains(MarkStart) || newPre.Contains(PreStart) != install) { File.Delete(tmp); throw new Exception(L.T("index.html/preload check failed — nothing was changed.", "Kiểm tra index.html/preload thất bại — không thay đổi gì.")); }
+        Log(L.T("Verified " + same + " original files (all backend/driver files included) are byte-identical.", "Đã xác minh " + same + " tệp gốc (gồm toàn bộ backend/driver) giống hệt từng byte."));
 
         File.Delete(asarPath);
         File.Move(tmp, asarPath);
-        Log(install ? "✔ Đã cài mod." : "✔ Đã gỡ mod, giao diện gốc được khôi phục.");
+        Log(install ? L.T("✔ Mod installed.", "✔ Đã cài mod.") : L.T("✔ Mod removed, the original UI is back.", "✔ Đã gỡ mod, giao diện gốc được khôi phục."));
         Process.Start("explorer.exe", "\"" + exe + "\""); // explorer -> app starts un-elevated
     }
 }
 
 // ---------- GUI: dark, rounded, one card for the detected app, big actions, live log ----------
+// installer text: English, or Vietnamese when picked in the window
+static class L
+{
+    public static bool Vi;
+    public static string T(string en, string vi) { return Vi ? vi : en; }
+}
+
 static class Th
 {
     public static readonly Color Bg = Color.FromArgb(13, 14, 18), Card = Color.FromArgb(23, 24, 30), Line = Color.FromArgb(42, 44, 54),
@@ -494,7 +501,8 @@ class Ui : Form
     static readonly string[] Tested = { "1.1.22", "2.9.5", "2.9.7" };   // the Aula Hub versions the mod was built and checked against
     readonly Label appName = new Label(), appPath = new Label(), compat = new Label();
     readonly Pill state = new Pill();
-    readonly RButton install = new RButton(), remove = new RButton(), change = new RButton();
+    readonly RButton install = new RButton(), remove = new RButton(), change = new RButton(), lang = new RButton();
+    Label sub, logTitle, foot;
     readonly Bar bar = new Bar();
     readonly TextBox log = new TextBox();
     string dir;
@@ -512,7 +520,7 @@ class Ui : Form
         // header
         var logo = new Logo { Bounds = new Rectangle(28, 28, 52, 52) };
         var title = new Label { Text = "AULA Hub Mod", Font = Th.F(18f, FontStyle.Bold), AutoSize = true, Location = new Point(92, 24), BackColor = Color.Transparent };
-        var sub = new Label { Text = "Giao diện mới cho Aula Hub — chỉ thay đổi giao diện, không đụng tới thiết bị.", AutoSize = true,
+        sub = new Label { AutoSize = true,
             Location = new Point(94, 60), ForeColor = Th.Mute, BackColor = Color.Transparent };
 
         // detected app
@@ -521,31 +529,44 @@ class Ui : Form
         appPath.SetBounds(19, 40, 360, 20); appPath.ForeColor = Th.Mute; appPath.AutoEllipsis = true; appPath.BackColor = Th.Card;
         compat.SetBounds(19, 64, 360, 20); compat.Font = Th.F(8.75f); compat.BackColor = Th.Card;
         state.SetBounds(544 - 18 - 160, 14, 160, 26); state.BackColor = Th.Card;
-        change.SetBounds(544 - 18 - 132, 52, 132, 30); change.Text = "Đổi thư mục"; change.Glyph = ""; change.Font = Th.F(9f, FontStyle.Bold);
+        change.SetBounds(544 - 18 - 132, 52, 132, 30); change.Glyph = ""; change.Font = Th.F(9f, FontStyle.Bold);
         change.Click += (s, e) => Pick();
         host.Controls.AddRange(new Control[] { appName, appPath, compat, state, change });
 
         // actions
         install.SetBounds(28, 216, 360, 50); install.Primary = true;
-        remove.SetBounds(400, 216, 172, 50); remove.Text = "Gỡ mod"; remove.Glyph = "";
+        remove.SetBounds(400, 216, 172, 50); remove.Glyph = "";
         install.Click += (s, e) => Go(true);
         remove.Click += (s, e) => Go(false);
         bar.SetBounds(28, 282, 544, 4);
 
         // log
         var logCard = new Card { Bounds = new Rectangle(28, 298, 544, 128) };
-        var logTitle = new Label { Text = "NHẬT KÝ", Font = Th.F(8f, FontStyle.Bold), ForeColor = Th.Mute, AutoSize = true, Location = new Point(16, 12), BackColor = Th.Card };
+        logTitle = new Label { Font = Th.F(8f, FontStyle.Bold), ForeColor = Th.Mute, AutoSize = true, Location = new Point(16, 12), BackColor = Th.Card };
         log.SetBounds(16, 34, 512, 82); log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.None; log.WordWrap = true;
         log.BorderStyle = BorderStyle.None; log.BackColor = Th.Card; log.ForeColor = Th.Mute; log.Font = new Font(Th.Mono, 8.75f); log.TabStop = false;
         logCard.Controls.AddRange(new Control[] { logTitle, log });
 
-        var foot = new Label { Text = "Dùng cá nhân, phi thương mại · Không liên kết với AULA · Đã thử trên Aula Hub " + string.Join(", ", Tested),
-            AutoSize = true, Location = new Point(28, 440), ForeColor = Th.Mix(Th.Mute, Th.Bg, .7f), Font = Th.F(8.5f), BackColor = Color.Transparent };
+        foot = new Label { AutoSize = true, Location = new Point(28, 440), ForeColor = Th.Mix(Th.Mute, Th.Bg, .7f), Font = Th.F(8.5f), BackColor = Color.Transparent };
 
-        Controls.AddRange(new Control[] { logo, title, sub, host, install, remove, bar, logCard, foot });
+        // language: English first, Vietnamese one click away (the button names the language it switches to)
+        lang.SetBounds(600 - 28 - 76, 30, 76, 28); lang.Glyph = "\uE774"; lang.Font = Th.F(8.5f, FontStyle.Bold);
+        lang.Click += (s, e) => { L.Vi = !L.Vi; Texts(); if (!busy) Check(); };
+        Texts();
+
+        Controls.AddRange(new Control[] { logo, title, sub, lang, host, install, remove, bar, logCard, foot });
         Mod.Log = m => BeginInvoke((Action)(() => { log.AppendText((log.TextLength > 0 ? Environment.NewLine : "") + m); log.ScrollToCaret(); }));
         dir = Mod.FindInstall();
-        Shown += (s, e) => { Mod.Log(dir == null ? "Không tự tìm thấy Aula Hub — bấm “Đổi thư mục” để chỉ chỗ cài." : "Tìm thấy Aula Hub: " + dir); Check(); };
+        Shown += (s, e) => { Mod.Log(dir == null ? L.T("Aula Hub was not found automatically — click “Change folder” to point to it.", "Không tự tìm thấy Aula Hub — bấm “Đổi thư mục” để chỉ chỗ cài.") : L.T("Found Aula Hub: ", "Tìm thấy Aula Hub: ") + dir); Check(); };
+    }
+
+    void Texts()
+    {
+        sub.Text = L.T("A new look for Aula Hub — visual only, it never touches your device.", "Giao diện mới cho Aula Hub — chỉ thay đổi giao diện, không đụng tới thiết bị.");
+        change.Text = L.T("Change folder", "Đổi thư mục"); remove.Text = L.T("Remove mod", "Gỡ mod"); logTitle.Text = L.T("LOG", "NHẬT KÝ");
+        foot.Text = L.T("Personal, non-commercial use · Not affiliated with AULA · Tested on Aula Hub ", "Dùng cá nhân, phi thương mại · Không liên kết với AULA · Đã thử trên Aula Hub ") + string.Join(", ", Tested);
+        lang.Text = L.Vi ? "EN" : "VI";
+        foreach (var c in new Control[] { change, remove, lang }) c.Invalidate();
     }
 
     // Windows 11: dark title bar in the window's own colour
@@ -570,17 +591,17 @@ class Ui : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         // app.asar is being rewritten: closing now could leave a half-written archive
-        if (busy) { e.Cancel = true; Mod.Log("Đang ghi app.asar — chờ xong rồi hãy đóng."); }
+        if (busy) { e.Cancel = true; Mod.Log(L.T("Writing app.asar — wait for it to finish before closing.", "Đang ghi app.asar — chờ xong rồi hãy đóng.")); }
         base.OnFormClosing(e);
     }
 
     void Pick()
     {
-        using (var d = new FolderBrowserDialog { Description = "Chọn thư mục cài Aula Hub (có “Aula Hub.exe”)" })
+        using (var d = new FolderBrowserDialog { Description = L.T("Choose the Aula Hub install folder (the one with “Aula Hub.exe”)", "Chọn thư mục cài Aula Hub (có “Aula Hub.exe”)") })
         {
             if (dir != null) d.SelectedPath = dir;
             if (d.ShowDialog(this) != DialogResult.OK) return;
-            dir = d.SelectedPath; Mod.Log("Thư mục: " + dir); Check();
+            dir = d.SelectedPath; Mod.Log(L.T("Folder: ", "Thư mục: ") + dir); Check();
         }
     }
 
@@ -588,8 +609,8 @@ class Ui : Form
     void Check()
     {
         string d = dir;
-        appName.Text = "Đang kiểm tra..."; appPath.Text = d ?? ""; compat.Text = ""; state.Set("...", Th.Mute);
-        install.Enabled = remove.Enabled = false; install.Text = "Cài mod"; install.Glyph = "";
+        appName.Text = L.T("Checking...", "Đang kiểm tra..."); appPath.Text = d ?? ""; compat.Text = ""; state.Set("...", Th.Mute);
+        install.Enabled = remove.Enabled = false; install.Text = L.T("Install mod", "Cài mod"); install.Glyph = "";
         new System.Threading.Thread(() =>
         {
             bool found = Mod.IsInstall(d); string ver = null; bool? on = null; string err = null;
@@ -606,17 +627,17 @@ class Ui : Form
     {
         if (!found)
         {
-            appName.Text = "Chưa tìm thấy Aula Hub"; appPath.Text = dir ?? "Bấm “Đổi thư mục” để chọn chỗ cài";
-            compat.Text = ""; state.Set("Không có app", Th.Bad); return;
+            appName.Text = L.T("Aula Hub not found", "Chưa tìm thấy Aula Hub"); appPath.Text = dir ?? L.T("Click “Change folder” to choose where it is installed", "Bấm “Đổi thư mục” để chọn chỗ cài");
+            compat.Text = ""; state.Set(L.T("No app", "Không có app"), Th.Bad); return;
         }
         string v = ver == null ? "" : string.Join(".", ver.Split('.').Take(3));
         appName.Text = "Aula Hub" + (v == "" ? "" : " " + v);
         bool tested = Tested.Contains(v);
         compat.ForeColor = tested ? Th.Ok : Th.Warn;
-        compat.Text = tested ? "✓  Phiên bản này đã được kiểm tra" : "⚠  Mod làm trên bản " + string.Join(", ", Tested) + " — bản này có thể hiển thị sai";
-        if (err != null) { state.Set("Không đọc được", Th.Bad); Mod.Log("✖ " + err); return; }
-        state.Set(on == true ? "Đã cài mod" : "Chưa cài mod", on == true ? Th.Ok : Th.Mute);
-        install.Text = on == true ? "Cập nhật mod" : "Cài mod"; install.Glyph = on == true ? "" : "";
+        compat.Text = tested ? L.T("✓  This version has been tested", "✓  Phiên bản này đã được kiểm tra") : L.T("⚠  The mod was built on " + string.Join(", ", Tested) + " — this version may look wrong", "⚠  Mod làm trên bản " + string.Join(", ", Tested) + " — bản này có thể hiển thị sai");
+        if (err != null) { state.Set(L.T("Can't read it", "Không đọc được"), Th.Bad); Mod.Log("✖ " + err); return; }
+        state.Set(on == true ? L.T("Mod installed", "Đã cài mod") : L.T("Not installed", "Chưa cài mod"), on == true ? Th.Ok : Th.Mute);
+        install.Text = on == true ? L.T("Update mod", "Cập nhật mod") : L.T("Install mod", "Cài mod"); install.Glyph = on == true ? "" : "";
         install.Enabled = true; remove.Enabled = on == true;
     }
 
@@ -624,7 +645,7 @@ class Ui : Form
     {
         if (busy || !install.Enabled) return;
         busy = true; install.Enabled = remove.Enabled = change.Enabled = false; bar.Busy = true; UseWaitCursor = true;
-        Mod.Log(inst ? "— Bắt đầu cài —" : "— Bắt đầu gỡ —");
+        Mod.Log(inst ? L.T("— Installing —", "— Bắt đầu cài —") : L.T("— Removing —", "— Bắt đầu gỡ —"));
         string d = dir;
         new System.Threading.Thread(() =>
         {
