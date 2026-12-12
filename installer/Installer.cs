@@ -463,7 +463,7 @@ class Bar : Painted
 
 class Ui : Form
 {
-    static readonly string[] Tested = { "1.1.22", "2.9.5" };   // the Aula Hub versions the mod was built and checked against
+    static readonly string[] Tested = { "1.1.22", "2.9.5", "2.9.7" };   // the Aula Hub versions the mod was built and checked against
     readonly Label appName = new Label(), appPath = new Label(), compat = new Label();
     readonly Pill state = new Pill();
     readonly RButton install = new RButton(), remove = new RButton(), change = new RButton();

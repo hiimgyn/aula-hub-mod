@@ -7,7 +7,7 @@ A new interface for **Aula Hub** (the software for AULA mice and keyboards): a m
 > [!IMPORTANT]
 > - **Unofficial**, not affiliated with AULA.
 > - **Visual changes only**: it does not touch drivers, firmware or how the app talks to your device. Every device setting is still applied by Aula Hub itself.
-> - Built and tested on **Aula Hub 1.1.22** and **2.9.5**. Other Aula Hub versions **may not be supported**: if an app update breaks the interface, remove the mod or reinstall Aula Hub.
+> - Built and tested on **Aula Hub 1.1.22**, **2.9.5** and **2.9.7**. Other Aula Hub versions **may not be supported**: if an app update breaks the interface, remove the mod or reinstall Aula Hub.
 > - For **personal, non-commercial use**. See [LICENSE](LICENSE).
 
 ## Before / after

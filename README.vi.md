@@ -7,7 +7,7 @@ Giao diện mới cho **Aula Hub** (phần mềm của chuột/bàn phím AULA):
 > [!IMPORTANT]
 > - **Không chính thức**, không liên kết với AULA.
 > - **Chỉ thay đổi giao diện**: không đụng tới driver, firmware hay cách app giao tiếp với thiết bị. Mọi cài đặt thiết bị vẫn do chính Aula Hub thực hiện.
-> - Làm và kiểm tra trên **Aula Hub 1.1.22** và **2.9.5**. Các bản Aula Hub khác **có thể không được hỗ trợ**: nếu app cập nhật làm giao diện lỗi, hãy gỡ mod hoặc cài lại Aula Hub.
+> - Làm và kiểm tra trên **Aula Hub 1.1.22**, **2.9.5** và **2.9.7**. Các bản Aula Hub khác **có thể không được hỗ trợ**: nếu app cập nhật làm giao diện lỗi, hãy gỡ mod hoặc cài lại Aula Hub.
 > - Dùng cho **mục đích cá nhân**, phi thương mại. Xem [LICENSE](LICENSE).
 
 ## So sánh giao diện
