@@ -1004,7 +1004,7 @@
       </aside>
       <header class="mh-head">
         <div>${m === 'tab'
-          ? `<h1>${esc(cur?.l || document.querySelector('.cloud-page-drawer .title-box .title')?.textContent.trim() || '')}</h1><p>${esc(SUB[cur?.ic] ? T(SUB[cur.ic]) : name)}</p>`
+          ? `<h1>${esc(cur?.l || document.querySelector('.cloud-page-drawer :is(.title-box .title, .panel-right .cfg-tab)')?.textContent.trim() || '')}</h1><p>${esc(SUB[cur?.ic] ? T(SUB[cur.ic]) : name)}</p>`
           : `<h1>${S.name ? `${T('hello')}, ${esc(S.name)}!` : `${T('hello')}!`} <span class="mh-wave">👋</span></h1><p>${T('homeSub')}</p>`}</div>
         ${name ? `<div class="mh-pill mh-panel">${bat && !wired ? `${batBar(bat)}${T('bat')} ${bat.pct}% · ${batWhen}<i class="mh-sep"></i>` : ''}
           ${svg(wired ? 'plug' : 'wifi')}${esc(conn)}<i class="mh-dot"></i></div>` : ''}

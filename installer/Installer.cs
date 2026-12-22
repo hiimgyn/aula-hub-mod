@@ -320,7 +320,18 @@ import { fileURLToPath as __amPath } from ""node:url"";
         if (newHtml.Contains(MarkStart) || newPre.Contains(PreStart) != install) { File.Delete(tmp); throw new Exception(L.T("index.html/preload check failed — nothing was changed.", "Kiểm tra index.html/preload thất bại — không thay đổi gì.")); }
         Log(L.T("Verified " + same + " original files (all backend/driver files included) are byte-identical.", "Đã xác minh " + same + " tệp gốc (gồm toàn bộ backend/driver) giống hệt từng byte."));
 
-        File.Delete(asarPath);
+        // the app may have been opened again meanwhile, or a virus scanner may be reading the file: close it again and retry
+        for (int left = 10; ; left--)
+        {
+            CloseApp();
+            try { File.Delete(asarPath); break; }
+            catch (Exception ex)
+            {
+                if (!(ex is IOException || ex is UnauthorizedAccessException)) throw;
+                if (left == 0) { File.Delete(tmp); throw; }
+                System.Threading.Thread.Sleep(1000);
+            }
+        }
         File.Move(tmp, asarPath);
         Log(install ? L.T("✔ Mod installed.", "✔ Đã cài mod.") : L.T("✔ Mod removed, the original UI is back.", "✔ Đã gỡ mod, giao diện gốc được khôi phục."));
         Process.Start("explorer.exe", "\"" + exe + "\""); // explorer -> app starts un-elevated

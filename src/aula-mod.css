@@ -416,6 +416,7 @@ html[data-mod] :is(.control-hub-layout :is([class*="bg-[var(--bg)]"], .aside-nam
   backdrop-filter: blur(var(--m-blur)); box-sizing: border-box; }
 html[data-mod] :is(.auto-change-content .software-item, .cloud-page-drawer :is(.config-item, .waterfall-item), .control-hub-layout .slot-card) { border-radius: var(--m-radius) !important; }
 html[data-mod] .auto-change-content .software-item { background: var(--m-surface) !important; backdrop-filter: blur(var(--m-blur)); }
+html[data-mod] .plugin-dia { background: var(--m-surface-solid) !important; }   /* plugin dialogs: their body is var(--hover-bg), see-through here */
 html[data-mod] .setting-item-content .plugin-card { transition: border-color .2s, translate .2s; }
 html[data-mod] .setting-item-content .plugin-card:hover { border-color: var(--m-accent) !important; translate: 0 -2px; }
 html[data-mod] .setting-item-content .plugin-card .card-thumb { border-radius: calc(var(--m-radius) - 4px) !important; }
@@ -442,6 +443,60 @@ html[data-mod] :is(.setting-item-content :is(.option-btn, .action-btn), .cloud-p
   border-radius: 999px !important; padding-inline: 14px !important; transition: background .15s, border-color .15s; }
 html[data-mod] .cloud-page-drawer .ref { border-color: var(--m-border) !important; }
 html[data-mod] :is(.setting-item-content :is(.option-btn, .action-btn), .cloud-page-drawer .ref):not(.option-btn-active):hover { border-color: var(--m-accent) !important; }
+/* Cloud Community, Aula Hub 2.9.13+: rebuilt by the app with its own --cloud-* palette (half of it missing in the custom
+   theme) and fixed blue / silver artwork. The palette follows the mod, the artwork gives way to the mod's cards and pills. */
+html[data-mod] {
+  --cloud-re-bg: var(--m-surface) !important;
+  --cloud-text-active: var(--m-accent) !important;
+  --cloud-text: var(--m-text) !important;
+  --cloud-bold: var(--m-text) !important;
+  --cloud-lite: color-mix(in srgb, var(--m-text) 62%, transparent) !important;
+  --cloud-card: color-mix(in srgb, var(--m-text) 7%, var(--m-surface-solid)) !important;   /* solid: also a popover's background */
+  --cloud-card-icon: var(--m-text) !important;
+  --cloud-onboard: var(--m-tint) !important;
+  --cloud-select-hover-bg: var(--m-tint) !important;
+  --cloud-divider-shadow: var(--m-border) !important;
+  --cloud-divider-light: transparent !important;
+  --cloud-user-card: color-mix(in srgb, var(--m-text) 5%, transparent) !important;
+  --cloud-user-tag: var(--m-tint) !important;
+  --cloud-user-apply: var(--m-accent) !important;
+  --cloud-user-apply-bg: var(--m-tint) !important;
+  --cloud-user-desc-bg: linear-gradient(var(--m-surface-2), var(--m-surface-2)) !important;
+  --cloud-user-desc-border: var(--m-border) !important;
+  --cloud-user-desc-shadow: none !important;
+  --cloud-master-card: color-mix(in srgb, var(--m-text) 5%, transparent) !important;
+  --cloud-master-bg: none !important;
+}
+html[data-mod-shell] .cloud-page-drawer .config:has(> .panel-right) { padding: 0 !important; gap: var(--m-gap); grid-template-columns: minmax(390px, 28rem) minmax(0, 1fr); }
+html[data-mod] .cloud-page-drawer .panel-right { gap: var(--m-gap); }
+html[data-mod] .cloud-page-drawer .panel { border: 1px solid var(--m-border); border-radius: var(--m-radius) !important; backdrop-filter: blur(var(--m-blur)); }
+html[data-mod] .cloud-page-drawer :is(.deco, .card-deco, .card-layers, .cfg-badge__thumb) { display: none !important; }
+html[data-mod] .cloud-page-drawer :is(.cfg-onboard-card, .cfg-custom-card) { border-radius: var(--m-radius) !important; box-shadow: inset 0 0 0 1px var(--m-border) !important; }
+html[data-mod] .cloud-page-drawer :is(.cfg-onboard-card, .cfg-custom-card):hover { box-shadow: inset 0 0 0 1px var(--m-accent) !important; }
+html[data-mod] .cloud-page-drawer .cfg-onboard-card::before { background: var(--m-accent) !important; box-shadow: none !important; }
+html[data-mod] .cloud-page-drawer .cfg-onboard-card.active :is(*, .cfg-name) { color: var(--m-on-accent) !important; }
+html[data-mod] .cloud-page-drawer .deviceTypeAry.active { background: var(--m-accent) !important; color: var(--m-on-accent) !important; box-shadow: var(--m-glow) !important; }
+html[data-mod] .cloud-page-drawer .deviceTypeAry.active::after { display: none; }
+html[data-mod] .cloud-page-drawer .query-card { box-shadow: inset 0 0 0 1px var(--m-border) !important; border-radius: 999px !important; }
+/* labels longer than the Chinese the app sized these buttons for */
+html[data-mod] .cloud-page-drawer .query-card:not(label) { width: auto !important; padding-inline: 14px; white-space: nowrap; flex: none; }
+html[data-mod] .cloud-page-drawer .query-card .filter-badge { left: auto; right: -6px; background: var(--m-accent); color: var(--m-on-accent); }
+html[data-mod] .cloud-page-drawer .apply-container { width: auto !important; height: 36px !important; padding: 0 !important; background: none !important; }
+html[data-mod] .cloud-page-drawer .apply-container .apply { border: 0 !important; box-shadow: none !important; }
+html[data-mod] .cloud-page-drawer .apply-main { padding: 0 18px; box-sizing: border-box; white-space: nowrap; text-shadow: none !important; color: var(--m-on-accent) !important; }
+html[data-mod] .cloud-page-drawer .apply-main.is-applied { color: var(--m-text) !important; }
+html[data-mod] .cloud-page-drawer :is(.cfg-card, .official-card, .master-card) { border-radius: var(--m-radius) !important; box-shadow: inset 0 0 0 1px var(--m-border); }
+html[data-mod] .cloud-page-drawer .cfg-card { aspect-ratio: auto; height: 236px; min-width: 0; }   /* one wide column would make each card ~400px tall */
+html[data-mod] .cloud-page-drawer [class*="bg-[--cloud-user-tag]"] { color: var(--m-text) !important; }
+html[data-mod] .cloud-page-drawer .cfg-badge { top: 12px; right: 12px; height: auto; }
+html[data-mod] .cloud-page-drawer .cfg-badge__plate { height: 24px; line-height: 24px; padding: 0 12px; border: 0; border-image: none; border-radius: 999px; background: color-mix(in srgb, var(--m-accent) 18%, transparent); }
+html[data-mod] .cloud-page-drawer .panel-right-bottom > :first-child [class*="w-[88px]"] { width: auto !important; padding: 0 10px; white-space: nowrap; }
+/* its filter popover (drawn outside the drawer) */
+html[data-mod] .cloud-filter-popover .filter-indicator { background: var(--m-accent) !important; }
+html[data-mod] .cloud-filter-popover .btn-reset { background: transparent !important; box-shadow: inset 0 0 0 1px var(--m-border) !important; color: var(--m-text) !important; }
+html[data-mod] .cloud-filter-popover .btn-confirm { padding: 0 !important; background: none !important; }
+html[data-mod] .cloud-filter-popover .btn-confirm-inner { background: var(--m-accent) !important; border: 0 !important; box-shadow: none !important; text-shadow: none !important; color: var(--m-on-accent) !important; }
+html[data-mod-shell] .cloud-page-drawer .panel-left .i-aula-cloud-back { display: none; }   /* the sidebar leads back */
 /* Auto Switch: its left column becomes the sidebar panel of the Settings page */
 html[data-mod] .auto-change-body { gap: var(--m-gap) !important; }
 html[data-mod] .auto-change-body > .setting-nav { width: var(--m-sw) !important; flex: 0 0 var(--m-sw) !important; display: flex; flex-direction: column; gap: 12px; padding: 12px !important; box-sizing: border-box;
